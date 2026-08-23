@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'O dia | Beatriz & Daniel';
+const description = 'Todos os detalhes da celebração de Beatriz e Daniel.';
+const permalink = Astro.url.href;
+---
+
+<BaseLayout title={title} description={description} permalink={permalink} current="detalhes">
+  <div class="details-page">
+    <header class="page-heading">
+      <p class="eyebrow">A celebração</p>
+      <h1>Um dia, dois lugares,<br /><em>uma vida inteira.</em></h1>
+      <p>Guarda estas informações para viver cada momento connosco.</p>
+    </header>
+    <div class="events">
+      <article class="event">
+        <p class="event-number">01</p>
+        <p class="event-time">14:00</p>
+        <h2>Cerimónia</h2>
+        <p>Convento de Santa Clara<br />Largo Dom Afonso Sanches<br />4480-000 Vila do Conde</p>
+        <a href="https://maps.google.com/?q=Convento+de+Santa+Clara+Vila+do+Conde" target="_blank" rel="noopener">Ver no mapa <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="event">
+        <p class="event-number">02</p>
+        <p class="event-time">Depois da cerimónia</p>
+        <h2>Copo de água</h2>
+        <p>Bosque Eventos<br />R. da Estrada Velha 966<br />4485-487 Mindelo</p>
+        <a href="https://maps.google.com/?q=Bosque+Eventos+Mindelo" target="_blank" rel="noopener">Ver no mapa <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .details-page { margin: -1em -2em; padding: clamp(5rem, 11vw, 9rem) clamp(1.5rem, 8vw, 9rem); background: var(--paper); flex: 1; }
+  .page-heading { margin: 0 auto; max-width: 800px; text-align: center; }
+  .eyebrow { color: var(--accent); font-family: var(--font-family-sans); font-size: .72rem; font-weight: 700; letter-spacing: .22em; margin: 0 0 1.4rem; text-transform: uppercase; }
+  h1 { color: var(--ink); font-family: var(--font-family-display); font-size: clamp(3.2rem, 7vw, 6.5rem); font-weight: 400; letter-spacing: -.04em; line-height: .92; margin: 0; }
+  h1 em { color: var(--accent); font-style: italic; }
+  .page-heading > p:last-child { color: var(--muted); font-size: 1.1rem; margin: 2rem auto 0; max-width: 370px; }
+  .events { display: grid; gap: clamp(2rem, 8vw, 8rem); grid-template-columns: repeat(2, 1fr); margin: clamp(5rem, 10vw, 9rem) auto 0; max-width: 800px; }
+  .event { border-top: 1px solid var(--gold); padding: 1.5rem 1rem 0 0; }
+  .event-number { color: var(--accent); font-family: var(--font-family-sans); font-size: .75rem; font-weight: 700; letter-spacing: .15em; margin: 0; }
+  .event-time { color: var(--accent-deep); font-family: var(--font-family-sans); font-size: .74rem; font-weight: 700; letter-spacing: .12em; margin: 2.5rem 0 .6rem; text-transform: uppercase; }
+  .event h2 { color: var(--ink); font-family: var(--font-family-display); font-size: 2.8rem; font-weight: 400; margin: 0; }
+  .event p:not(.event-number):not(.event-time) { color: var(--muted); font-size: 1rem; line-height: 1.7; }
+  .event a { color: var(--accent); font-family: var(--font-family-sans); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
+  .event a span { font-size: 1.1rem; margin-left: .35rem; }
+  @media (max-width: 700px) { .details-page { margin: 0 -1.25rem; } .events { grid-template-columns: 1fr; } }
+</style>

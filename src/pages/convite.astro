@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const invitation = {
+  couple: ['Beatriz', 'Daniel'],
+  date: {
+    weekday: 'Sábado',
+    month: 'Junho',
+    day: '26',
+    year: '2027',
+    time: '14:00h',
+  },
+  message: 'É com grande alegria que vos convidamos para estarem presentes na celebração do nosso casamento.',
+  events: [
+    {
+      name: 'Cerimónia',
+      venue: 'Convento de Santa Clara',
+      address: ['Largo Dom Afonso Sanches,', '4480-000 Vila do Conde'],
+      image: '/assets/igreja.JPG',
+      imagePosition: 'ceremony-image',
+    },
+    {
+      name: 'Copo de Água',
+      venue: 'Bosque Eventos',
+      address: ['R. da Estrada Velha 966,', '4485-487 Mindelo'],
+      image: '/assets/quinta.JPG',
+      imagePosition: 'reception-image',
+    },
+  ],
+  confirmation: 'Confirmações até 26 de maio',
+  contacts: 'Beatriz 918359012  |  Daniel 917704243',
+};
+
+const title = `Convite | ${invitation.couple.join(' & ')}`;
+const description = invitation.message;
+const permalink = Astro.url.href;
+---
+
+<BaseLayout title={title} description={description} permalink={permalink} current="convite">
+  <div class="invitation-page">
+    <section class="invitation-intro" aria-labelledby="invitation-title">
+      <div class="invitation-copy">
+        <p class="eyebrow">O convite</p>
+        <h1 id="invitation-title">{invitation.couple[0]} <em>&amp;</em> {invitation.couple[1]}</h1>
+        <p class="invitation-message">{invitation.message}</p>
+        <div class="date-lockup" aria-label={`${invitation.date.day} de ${invitation.date.month} de ${invitation.date.year}, às ${invitation.date.time}`}>
+          <span>{invitation.date.weekday}</span>
+          <strong>{invitation.date.day}</strong>
+          <span>{invitation.date.month}</span>
+          <span>{invitation.date.time}</span>
+          <span>{invitation.date.year}</span>
+        </div>
+      </div>
+      <figure class="invitation-artwork">
+        <img src="/assets/convite.JPG" alt="Convite ilustrado de Beatriz e Daniel" width="853" height="1280" />
+        <figcaption>O nosso convite</figcaption>
+      </figure>
+    </section>
+
+    <section class="event-list" aria-labelledby="events-title">
+      <p class="eyebrow">Onde nos encontramos</p>
+      <h2 id="events-title">Dois momentos para<br /><em>celebrar juntos.</em></h2>
+      <div class="event-grid">
+        {invitation.events.map((event, index) => (
+          <article class="event-card">
+            <div class={`event-image ${event.imagePosition}`} role="img" aria-label={`Ilustração do local da ${event.name.toLowerCase()}`}></div>
+            <div class="event-content">
+              <span class="event-number">0{index + 1}</span>
+              <h3>{event.name}</h3>
+              <p class="venue">{event.venue}</p>
+              <p>{event.address.map((line) => <>{line}<br /></>)}</p>
+              <a href={`https://maps.google.com/?q=${encodeURIComponent(event.venue + ' ' + event.address.join(' '))}`} target="_blank" rel="noopener">Ver no mapa <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="confirmation" aria-labelledby="confirmation-title">
+      <p class="eyebrow">{invitation.confirmation}</p>
+      <h2 id="confirmation-title">A tua presença<br /><em>é o nosso presente.</em></h2>
+      <p>{invitation.contacts}</p>
+      <a class="button" href="/rsvp">Confirmar presença <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .invitation-page { margin: -1em -2em; }
+  .invitation-intro { align-items: center; display: grid; gap: clamp(2rem, 8vw, 8rem); grid-template-columns: minmax(0, 1fr) minmax(280px, .55fr); margin: 0 auto; max-width: 1180px; padding: clamp(4rem, 8vw, 8rem) clamp(1.5rem, 7vw, 7rem); }
+  .invitation-copy { max-width: 570px; }
+  .eyebrow { color: var(--accent); font-family: var(--font-family-sans); font-size: .72rem; font-weight: 700; letter-spacing: .22em; margin: 0 0 1.4rem; text-transform: uppercase; }
+  h1 { color: var(--ink); font-family: var(--font-family-display); font-size: clamp(3.8rem, 8vw, 8rem); font-weight: 400; letter-spacing: -.06em; line-height: .85; margin: 0; }
+  h1 em, h2 em { color: var(--accent); font-style: italic; }
+  .invitation-message { color: var(--muted); font-size: 1.15rem; line-height: 1.7; margin: 2.5rem 0 2.5rem; max-width: 430px; }
+  .date-lockup { align-items: center; border-bottom: 1px solid var(--gold); border-top: 1px solid var(--gold); color: var(--accent-deep); display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; max-width: 430px; padding: 1rem 0; text-transform: uppercase; }
+  .date-lockup span { font-family: var(--font-family-sans); font-size: .68rem; font-weight: 700; letter-spacing: .12em; }
+  .date-lockup strong { color: var(--moss); font-family: var(--font-family-display); font-size: 3.3rem; font-weight: 400; line-height: .7; }
+  .invitation-artwork { margin: 0; transform: rotate(2deg); }
+  .invitation-artwork img { box-shadow: 16px 20px 45px rgba(60, 38, 31, .15); display: block; width: 100%; }
+  figcaption { color: var(--muted); font-family: var(--font-family-sans); font-size: .68rem; letter-spacing: .16em; margin-top: 1rem; text-transform: uppercase; }
+  .event-list { background: var(--paper); padding: clamp(5rem, 10vw, 9rem) clamp(1.5rem, 8vw, 9rem); text-align: center; }
+  .event-list > h2, .confirmation h2 { color: var(--ink); font-family: var(--font-family-display); font-size: clamp(3rem, 5vw, 5rem); font-weight: 400; letter-spacing: -.04em; line-height: .95; margin: 0; }
+  .event-grid { display: grid; gap: clamp(2rem, 6vw, 6rem); grid-template-columns: repeat(2, 1fr); margin: 5rem auto 0; max-width: 900px; text-align: left; }
+  .event-card { background: var(--background-body); display: grid; grid-template-rows: 210px 1fr; }
+  .event-image { background-image: url('/assets/convite.JPG'); background-repeat: no-repeat; background-size: 250% auto; }
+  .ceremony-image { background-position: 75% 67%; }
+  .reception-image { background-position: 25% 88%; }
+  .event-content { padding: 1.6rem 1.8rem 2rem; }
+  .event-number { color: var(--accent); font-family: var(--font-family-sans); font-size: .72rem; font-weight: 700; letter-spacing: .15em; }
+  .event-card h3 { color: var(--ink); font-family: var(--font-family-display); font-size: 2.5rem; font-weight: 400; margin: .8rem 0 .2rem; }
+  .venue { color: var(--accent-deep); font-family: var(--font-family-sans); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .event-card p:not(.venue) { color: var(--muted); font-size: .95rem; line-height: 1.7; }
+  .event-card a { color: var(--accent); font-family: var(--font-family-sans); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
+  .event-card a span { font-size: 1.1rem; margin-left: .3rem; }
+  .confirmation { background: var(--ink); color: var(--lavender); padding: clamp(5rem, 10vw, 8rem) 1.5rem; text-align: center; }
+  .confirmation .eyebrow { color: var(--moss); }
+  .confirmation h2 { color: var(--lavender); }
+  .confirmation > p:not(.eyebrow) { color: #d4d6bd; font-size: 1rem; letter-spacing: .08em; }
+  .button { background: var(--gold); color: var(--ink); display: inline-flex; font-family: var(--font-family-sans); font-size: .75rem; font-weight: 700; gap: 1.5rem; letter-spacing: .08em; margin-top: 1rem; padding: 1rem 1.25rem; text-decoration: none; text-transform: uppercase; }
+  .button:hover { background: var(--lavender); color: var(--ink); }
+  .button span { font-size: 1.1rem; }
+  @media (max-width: 700px) { .invitation-page { margin: 0 -1.25rem; } .invitation-intro { grid-template-columns: 1fr; } .invitation-copy { text-align: center; } .invitation-message, .date-lockup { margin-left: auto; margin-right: auto; } .invitation-artwork { margin: 0 auto; max-width: 300px; width: 82%; } .event-grid { grid-template-columns: 1fr; margin-top: 3.5rem; } }
+</style>
