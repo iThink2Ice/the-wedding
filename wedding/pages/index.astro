@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Informações para os convidados do casamento de Beatriz e Daniel, a 26-06-2027.">
+<title>Beatriz e Daniel | 26-06-2027</title>
+<style is:global>
+:root {
+  color-scheme: light;
+  --paper: #fbf7ed;
+  --ink: #38291f;
+  --gold: #7b571f;
+  --line: #d9c39b;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(ellipse at top, #fffdf8, var(--paper) 65%, #f2e8d4);
+  min-height: 100vh;
+}
+header, main { width: min(92%, 44rem); margin-inline: auto; }
+header { padding-top: 2rem; text-align: center; }
+h1, h2, h3, .engraving { font-family: Georgia, serif; font-weight: normal; }
+h1 { margin: 0; font-size: clamp(2rem, 8vw, 4.5rem); }
+h2 { margin-top: 0; font-size: 2rem; }
+.eyebrow, time { letter-spacing: .13em; }
+time { color: var(--gold); }
+.ring-nav { position: relative; width: min(100%, 26rem); aspect-ratio: 1; margin: .75rem auto; }
+.ring-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.engraving { fill: var(--gold); }
+#bands { transform-origin: center; transition: transform .55s ease; }
+.ring-nav a {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: .3rem .65rem;
+  white-space: nowrap;
+  text-decoration: none;
+  font-size: clamp(.72rem, 3vw, .9rem);
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.ring-nav a:hover, .ring-nav a[aria-current] { background: var(--gold); color: white; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+main { padding-bottom: 3rem; }
+section {
+  border: 1px solid var(--line);
+  padding: clamp(1rem, 4vw, 2.5rem);
+  margin-block: 1rem;
+  background: #fffdf8;
+  border-radius: .5rem;
+}
+a { color: var(--gold); text-underline-offset: .2em; }
+address { font-style: normal; }
+.locations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.locations article { border-top: 1px solid var(--line); }
+form { display: grid; gap: .7rem; }
+input, select, textarea, button { font: inherit; }
+input, select, textarea { width: 100%; padding: .55rem; background: #fff; border: 1px solid var(--gold); border-radius: .25rem; }
+button { justify-self: start; padding: .55rem 1rem; border: 0; border-radius: .25rem; color: white; background: var(--gold); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { #bands { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">O nosso casamento</div>
+  <h1>Beatriz e Daniel</h1>
+  <time datetime="2027-06-26">26-06-2027</time>
+  <nav class="ring-nav" aria-label="Navegação pela aliança">
+    <svg class="ring-art" viewBox="0 0 400 400" aria-hidden="true">
+      <defs>
+        <linearGradient id="gold" x2="1" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#9f7439"/>
+          <stop offset=".33" stop-color="#f8e8bf"/>
+          <stop offset=".6" stop-color="#b18849"/>
+          <stop offset=".8" stop-color="#f0d8a4"/>
+          <stop offset="1" stop-color="#a37539"/>
+        </linearGradient>
+      </defs>
+      <g id="bands" fill="none" stroke="url(#gold)">
+        <ellipse cx="191" cy="194" rx="124" ry="138" stroke-width="14" transform="rotate(-22 200 200)"/>
+        <ellipse cx="209" cy="206" rx="124" ry="138" stroke-width="12" transform="rotate(22 200 200)"/>
+      </g>
+      <g class="engraving" text-anchor="middle">
+        <text x="200" y="195" font-size="24">Beatriz e Daniel</text>
+        <text x="200" y="223" font-size="16">26-06-2027</text>
+      </g>
+    </svg>
+    <a href="#inicio" style="--x:50%;--y:13%">Início</a>
+    <a href="#historia" style="--x:83%;--y:31%">A nossa história</a>
+    <a href="#cerimonia" style="--x:83%;--y:69%">Cerimónia</a>
+    <a href="#copo-de-agua" style="--x:50%;--y:87%">Copo de água</a>
+    <a href="#localizacao" style="--x:17%;--y:69%">Localização</a>
+    <a href="#rsvp" style="--x:17%;--y:31%">RSVP</a>
+  </nav>
+</header>
+<main>
+  <section id="inicio">
+    <h2>Bem-vindos</h2>
+    <p>Estamos muito felizes por partilhar este dia convosco.</p>
+    <p id="countdown"></p>
+  </section>
+  <section id="historia">
+    <h2>A nossa história</h2>
+    <p>Em breve, partilharemos aqui um pouco da nossa história.</p>
+  </section>
+  <section id="cerimonia">
+    <h2>Cerimónia</h2>
+    <p>Igreja e Mosteiro de Santa Clara</p>
+    <p>Hora a confirmar.</p>
+    <a href="#localizacao">Ver morada e mapa</a>
+  </section>
+  <section id="copo-de-agua">
+    <h2>Copo de água</h2>
+    <p>Bosque Eventos</p>
+    <p>Hora a confirmar.</p>
+    <a href="#localizacao">Ver morada e mapa</a>
+  </section>
+  <section id="localizacao">
+    <h2>Localização</h2>
+    <div class="locations">
+      <article>
+        <h3>Cerimónia</h3>
+        <p><strong>Igreja e Mosteiro de Santa Clara</strong></p>
+        <address>Lg. Doutor Acácio Barbosa, 4480-952 Vila do Conde</address>
+        <p><a href="https://maps.app.goo.gl/HkHi1iNzEnEyVmeA9">Ver a cerimónia no Google Maps</a></p>
+      </article>
+      <article>
+        <h3>Copo de água</h3>
+        <p><strong>Bosque Eventos</strong></p>
+        <address>R. da Estrada Velha 966, 4485-487 Mindelo</address>
+        <p><a href="https://maps.app.goo.gl/58vqucmsdrpp5sLY7">Ver o Copo de água no Google Maps</a></p>
+      </article>
+    </div>
+  </section>
+  <section id="rsvp">
+    <h2>Confirmação de presença</h2>
+    <p id="demo">RSVP em demonstração. Os dados introduzidos ficam apenas no formulário e não são enviados nem guardados pelo site.</p>
+    <form aria-describedby="demo">
+      <label>Nome <input required></label>
+      <label>Vais estar presente?
+        <select required>
+          <option value="">Selecionar</option>
+          <option>Sim</option>
+          <option>Não</option>
+        </select>
+      </label>
+      <label>Número de pessoas <input type="number" min="1"></label>
+      <label>Restrições alimentares <textarea rows="2"></textarea></label>
+      <button type="button" id="demo-button" disabled>Testar confirmação</button>
+      <output id="demo-status" aria-live="polite"></output>
+    </form>
+  </section>
+</main>
+<script is:inline>
+const links = [...document.querySelectorAll('.ring-nav a')];
+const sections = [...document.querySelectorAll('main section')];
+
+function showSection() {
+  const selected = links.find(link => link.hash === location.hash) || links[0];
+  links.forEach(link => {
+    if (link === selected) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  sections.forEach(section => { section.hidden = '#' + section.id !== selected.hash; });
+  document.querySelector('#bands').style.transform =
+    'rotate(' + (links.indexOf(selected) * 30) + 'deg)';
+  if (location.hash === selected.hash) {
+    document.getElementById(selected.hash.slice(1)).scrollIntoView();
+  }
+}
+
+window.addEventListener('hashchange', showSection);
+showSection();
+
+const today = Object.fromEntries(new Intl.DateTimeFormat('pt-PT', {
+  timeZone: 'Europe/Lisbon', year: 'numeric', month: 'numeric', day: 'numeric'
+}).formatToParts().map(part => [part.type, part.value]));
+const days = (Date.UTC(2027, 5, 26) - Date.UTC(today.year, today.month - 1, today.day)) / 86400000;
+document.querySelector('#countdown').textContent = days > 1 ? 'Faltam ' + days + ' dias para o casamento.'
+  : days === 1 ? 'Falta um dia para o casamento.'
+  : days === 0 ? 'É hoje!' : '';
+
+const form = document.querySelector('form');
+const button = document.querySelector('#demo-button');
+form.addEventListener('submit', event => event.preventDefault());
+button.disabled = false;
+button.addEventListener('click', () => {
+  if (form.reportValidity()) {
+    document.querySelector('#demo-status').textContent = 'Teste concluído. Nenhuma resposta foi enviada ou guardada.';
+  }
+});
+</script>
+</body>
+</html>

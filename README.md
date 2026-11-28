@@ -1,64 +1,32 @@
-# [Astro](https://astro.build) Blog Template
+# Beatriz and Daniel
 
-[![Screenshot](screenshot.png)](https://astro-blog-template.netlify.app/)
+An Astro wedding website for guests. The guest-facing site is written in
+European Portuguese. The homepage lives in `wedding/pages/index.astro`.
+Event times are pending confirmation, and the RSVP form is a demo.
 
-## 👉 Check out the ✨ [Live Demo](https://astro-blog-template.netlify.app/) ✨
+## Development
 
-## 👩‍🚀 Getting Started
-
-### Locally
-
-```
-npm init astro -- --template Charca/astro-blog-template
-```
-
-### On StackBlitz
-
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/charca/astro-blog-template)
-
-## ✨ Features:
-
-- ✅ Astro 4.0
-- ✅ Dark Mode
-- ✅ Full Markdown support
-- ✅ SEO-friendly setup with canonical URLs and OpenGraph data
-- ✅ RSS 2.0 generation
-- ✅ Sitemap.xml generation
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```
-/
-├── public/
-│   ├── robots.txt
-│   └── favicon.ico
-├── src/
-│   ├── components/
-│   │   └── Tour.astro
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+npm ci
+npm run build
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+To preview the built site locally, open `dist/index.html` in a browser.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Cloudflare deployment
 
-Any static assets, like images, can be placed in the `public/` directory.
+Astro generates the static site in `dist` when you run `npm run build`.
 
-## 🧞 Commands
+### Cloudflare Workers
 
-All commands are run from the root of the project, from a terminal:
+The intended address, `the-wedding.beatrizdaniel.workers.dev`, uses Workers.
+Connect this repository to the `the-wedding` Worker in the account with the
+`beatrizdaniel.workers.dev` subdomain. In Workers Builds, set `npm run build`
+as the build command and `npx wrangler deploy` as the deploy command.
+Select the branch you want to deploy to production.
 
-| Command           | Action                                       |
-| :---------------- | :------------------------------------------- |
-| `npm install`     | Installs dependencies                        |
-| `npm run dev`     | Starts local dev server at `localhost:3030`  |
-| `npm run build`   | Build your production site to `./dist/`      |
-| `npm run preview` | Preview your build locally, before deploying |
+### Cloudflare Pages
 
-## 👀 Want to learn more?
-
-Feel free to check [Astro's documentation](https://github.com/withastro/astro) or jump into Astro's [Discord server](https://astro.build/chat).
+For a GitHub-connected Pages project, use `npm run build` as the build
+command and `dist` as the output directory. The Pages project receives a
+`pages.dev` address.
