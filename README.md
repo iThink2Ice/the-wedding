@@ -22,7 +22,7 @@ Astro generates the static site in `dist` when you run `npm run build`.
 The intended address, `the-wedding.beatrizdaniel.workers.dev`, uses Workers.
 Connect this repository to the `the-wedding` Worker in the account with the
 `beatrizdaniel.workers.dev` subdomain. In Workers Builds, set `npm run build`
-as the build command and `npx wrangler deploy` as the deploy command.
+as the build command and `npm run deploy` as the deploy command.
 Select the branch you want to deploy to production.
 
 ### Cloudflare Pages
