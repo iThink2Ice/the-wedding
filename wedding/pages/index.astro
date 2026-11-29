@@ -1,194 +1,289 @@
+---
+import ringRenderer from '../scripts/ring.js?raw';
+const chapters = [
+  ['inicio', 'Início'], ['historia', 'A nossa história'], ['cerimonia', 'Cerimónia'],
+  ['copo-de-agua', 'Copo de água'], ['rsvp', 'RSVP'],
+];
+---
 <!doctype html>
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Informações para os convidados do casamento de Beatriz e Daniel, a 26-06-2027.">
+<meta name="theme-color" content="#f5f0e7">
 <title>Beatriz e Daniel | 26-06-2027</title>
-<style is:global>
-:root {
-  color-scheme: light;
-  --paper: #fbf7ed;
-  --ink: #38291f;
-  --gold: #7b571f;
-  --line: #d9c39b;
-  font: 1rem/1.55 system-ui, sans-serif;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  color: var(--ink);
-  background: radial-gradient(ellipse at top, #fffdf8, var(--paper) 65%, #f2e8d4);
-  min-height: 100vh;
-}
-header, main { width: min(92%, 44rem); margin-inline: auto; }
-header { padding-top: 2rem; text-align: center; }
-h1, h2, h3, .engraving { font-family: Georgia, serif; font-weight: normal; }
-h1 { margin: 0; font-size: clamp(2rem, 8vw, 4.5rem); }
-h2 { margin-top: 0; font-size: 2rem; }
-.eyebrow, time { letter-spacing: .13em; }
-time { color: var(--gold); }
-.ring-nav { position: relative; width: min(100%, 26rem); aspect-ratio: 1; margin: .75rem auto; }
-.ring-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.engraving { fill: var(--gold); }
-#bands { transform-origin: center; transition: transform .55s ease; }
-.ring-nav a {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: .3rem .65rem;
-  white-space: nowrap;
-  text-decoration: none;
-  font-size: clamp(.72rem, 3vw, .9rem);
-  border: 1px solid var(--line);
-  border-radius: 2rem;
-  background: var(--paper);
-  color: var(--ink);
-}
-.ring-nav a:hover, .ring-nav a[aria-current] { background: var(--gold); color: white; }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
-main { padding-bottom: 3rem; }
-section {
-  border: 1px solid var(--line);
-  padding: clamp(1rem, 4vw, 2.5rem);
-  margin-block: 1rem;
-  background: #fffdf8;
-  border-radius: .5rem;
-}
-a { color: var(--gold); text-underline-offset: .2em; }
-address { font-style: normal; }
-.locations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
-.locations article { border-top: 1px solid var(--line); }
-form { display: grid; gap: .7rem; }
-input, select, textarea, button { font: inherit; }
-input, select, textarea { width: 100%; padding: .55rem; background: #fff; border: 1px solid var(--gold); border-radius: .25rem; }
-button { justify-self: start; padding: .55rem 1rem; border: 0; border-radius: .25rem; color: white; background: var(--gold); cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { #bands { transition: none; } }
+<style is:inline>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap');
+    :root {
+      --paper:#f5f0e7; --ink:#39362f; --muted:#6f675b;
+      --gold:#b39158; --gold-light:#d9c49b; --line:#d8cbb7; --white:#fffdf8;
+      --shadow:0 18px 55px rgba(73,57,33,.09);
+    }
+    * { box-sizing:border-box }
+    html { scroll-behavior:smooth }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:"DM Sans",sans-serif; }
+    button,input,select,textarea { font:inherit }
+    .grain { position:fixed; inset:0; pointer-events:none; opacity:.12; z-index:5; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); }
+    header { text-align:center; padding:34px 20px 8px; }
+    .eyebrow { text-transform:uppercase; letter-spacing:.24em; font-size:10px; color:var(--muted); }
+    h1,h2,h3,.serif { font-family:"Cormorant Garamond",Georgia,serif; font-weight:400; }
+    header h1 { font-size:clamp(34px,6vw,54px); line-height:1; margin:13px 0 8px; letter-spacing:.015em; }
+    header p { margin:0; font-size:12px; color:var(--muted); letter-spacing:.18em; }
+    body { background:radial-gradient(ellipse at 50% 20%, #fbf7ef, var(--paper) 72%); }
+    header h1 { font-style:italic; font-size:clamp(40px,7vw,69px); margin:8px 0; }
+    header h1 i { color:#957444; font-weight:400; }
+    header .welcome { font:italic 19px/1.4 "Cormorant Garamond",Georgia,serif; letter-spacing:normal; margin:12px auto 0; max-width:35ch; }
+    .stage { text-align:center; padding:8px 16px 4px; }
+    .wheel { width:min(94%,570px); aspect-ratio:1817/866; margin:18px auto 0; position:relative; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .wheel:active { cursor:grabbing; }
+    .wheel::before { content:""; position:absolute; bottom:5%; left:12%; width:76%; height:17%; border-radius:50%; background:#805b32; opacity:.24; filter:blur(8px); }
+    .wheel img, .wheel canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .marker { width:7px; height:7px; background:#926d36; transform:rotate(45deg); margin:2px auto 14px; }
+    #inicio { background:transparent; border:0; border-top:1px solid var(--gold-light); border-radius:0; box-shadow:none; }
+    body:not(:has(.wheel:focus-visible)) .keyboard-hint { display:none; }
+    .hint { text-align:center; color:var(--muted); font-size:10px; letter-spacing:.12em; text-transform:uppercase; margin:0 0 15px; }
+    .content-wrap { max-width:760px; margin:0 auto; padding:0 20px 70px; }
+    .panel { margin-bottom:16px; background:rgba(255,253,248,.72); border:1px solid rgba(179,145,88,.25); border-radius:4px; padding:clamp(25px,6vw,48px); box-shadow:var(--shadow); animation:rise .45s ease both; }
+    .panel[hidden] { display:none; }
+    :focus-visible { outline:2px solid var(--ink); outline-offset:4px; }
+    address { font-style:normal; }
+    .detail .button { margin-top:12px; }
+    .detail-wide { grid-column:1/-1; }
+    @keyframes rise { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:translateY(0) } }
+    .panel h2 { text-align:center; font-size:clamp(34px,6vw,47px); margin:8px 0 15px; }
+    .panel .lead { max-width:520px; margin:0 auto 22px; text-align:center; color:var(--muted); font-family:"Cormorant Garamond",Georgia,serif; font-size:21px; line-height:1.4; }
+    .rule { width:42px; height:1px; background:var(--gold-light); margin:20px auto; }
+    .venue-art { display:block; width:100%; height:auto; margin:0 auto; }
+    .details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:25px; }
+    .detail { background:var(--paper); padding:17px; text-align:center; }
+    .detail b { display:block; font-family:"Cormorant Garamond",Georgia,serif; font-size:20px; font-weight:500; margin-bottom:5px; }
+    .detail span { font-size:11px; color:var(--muted); line-height:1.5; }
+    .button { display:inline-block; border:1px solid var(--gold); color:var(--ink); padding:11px 18px; text-decoration:none; text-transform:uppercase; letter-spacing:.12em; font-size:9px; background:transparent; cursor:pointer; }
+    .button:hover { background:var(--ink); color:var(--white); border-color:var(--ink); }
+    form { max-width:470px; margin:22px auto 0; display:grid; gap:13px; }
+    label { display:grid; gap:6px; color:var(--muted); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+    input,select,textarea { width:100%; border:1px solid var(--line); background:var(--white); padding:12px; color:var(--ink); border-radius:0; outline-color:var(--gold); font-size:13px; }
+    textarea { min-height:85px; resize:vertical; }
+    .countdown { font-family:"Cormorant Garamond",Georgia,serif; font-size:24px; text-align:center; margin:20px 0 5px; }
+    .countdown { display:flex; justify-content:center; gap:clamp(12px,4vw,32px); }
+    .countdown strong { display:block; font-size:32px; font-weight:400; font-variant-numeric:tabular-nums; }
+    .countdown small { display:block; font:10px "DM Sans",sans-serif; letter-spacing:.08em; color:var(--muted); }
+    footer { text-align:center; padding:25px 20px 38px; color:var(--muted); font-family:"Cormorant Garamond",Georgia,serif; font-size:18px; }
+    @media (max-width:480px) {
+      header { padding-top:25px }
+      .details { grid-template-columns:1fr } .panel { padding:25px 19px }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important } }
 </style>
 </head>
 <body>
-<header>
-  <div class="eyebrow">O nosso casamento</div>
-  <h1>Beatriz e Daniel</h1>
-  <time datetime="2027-06-26">26-06-2027</time>
-  <nav class="ring-nav" aria-label="Navegação pela aliança">
-    <svg class="ring-art" viewBox="0 0 400 400" aria-hidden="true">
-      <defs>
-        <linearGradient id="gold" x2="1" y2="1" gradientUnits="objectBoundingBox">
-          <stop stop-color="#9f7439"/>
-          <stop offset=".33" stop-color="#f8e8bf"/>
-          <stop offset=".6" stop-color="#b18849"/>
-          <stop offset=".8" stop-color="#f0d8a4"/>
-          <stop offset="1" stop-color="#a37539"/>
-        </linearGradient>
-      </defs>
-      <g id="bands" fill="none" stroke="url(#gold)">
-        <ellipse cx="191" cy="194" rx="124" ry="138" stroke-width="14" transform="rotate(-22 200 200)"/>
-        <ellipse cx="209" cy="206" rx="124" ry="138" stroke-width="12" transform="rotate(22 200 200)"/>
-      </g>
-      <g class="engraving" text-anchor="middle">
-        <text x="200" y="195" font-size="24">Beatriz e Daniel</text>
-        <text x="200" y="223" font-size="16">26-06-2027</text>
-      </g>
-    </svg>
-    <a href="#inicio" style="--x:50%;--y:13%">Início</a>
-    <a href="#historia" style="--x:83%;--y:31%">A nossa história</a>
-    <a href="#cerimonia" style="--x:83%;--y:69%">Cerimónia</a>
-    <a href="#copo-de-agua" style="--x:50%;--y:87%">Copo de água</a>
-    <a href="#localizacao" style="--x:17%;--y:69%">Localização</a>
-    <a href="#rsvp" style="--x:17%;--y:31%">RSVP</a>
-  </nav>
-</header>
-<main>
-  <section id="inicio">
-    <h2>Bem-vindos</h2>
-    <p>Estamos muito felizes por partilhar este dia convosco.</p>
-    <p id="countdown"></p>
-  </section>
-  <section id="historia">
-    <h2>A nossa história</h2>
-    <p>Em breve, partilharemos aqui um pouco da nossa história.</p>
-  </section>
-  <section id="cerimonia">
-    <h2>Cerimónia</h2>
-    <p>Igreja e Mosteiro de Santa Clara</p>
-    <p>Hora a confirmar.</p>
-    <a href="#localizacao">Ver morada e mapa</a>
-  </section>
-  <section id="copo-de-agua">
-    <h2>Copo de água</h2>
-    <p>Bosque Eventos</p>
-    <p>Hora a confirmar.</p>
-    <a href="#localizacao">Ver morada e mapa</a>
-  </section>
-  <section id="localizacao">
-    <h2>Localização</h2>
-    <div class="locations">
-      <article>
-        <h3>Cerimónia</h3>
-        <p><strong>Igreja e Mosteiro de Santa Clara</strong></p>
-        <address>Lg. Doutor Acácio Barbosa, 4480-952 Vila do Conde</address>
-        <p><a href="https://maps.app.goo.gl/HkHi1iNzEnEyVmeA9">Ver a cerimónia no Google Maps</a></p>
-      </article>
-      <article>
-        <h3>Copo de água</h3>
-        <p><strong>Bosque Eventos</strong></p>
-        <address>R. da Estrada Velha 966, 4485-487 Mindelo</address>
-        <p><a href="https://maps.app.goo.gl/58vqucmsdrpp5sLY7">Ver o Copo de água no Google Maps</a></p>
-      </article>
+  <div class="grain" aria-hidden="true"></div>
+  <header>
+    <h1>Beatriz <i>&amp;</i> Daniel</h1>
+    <p><time datetime="2027-06-26">26-06-2027</time></p>
+    <p class="welcome">É com grande alegria que vos convidamos para o nosso casamento.</p>
+  </header>
+  <main>
+    <div class="stage">
+      <div class="wheel" tabindex="0" role="slider" aria-label="Secção do convite" aria-describedby="gesture"
+        aria-valuemin="1" aria-valuemax={chapters.length} aria-valuenow="1" aria-valuetext="Início">
+        <img src="./images/polished-band.webp" width="1817" height="866" alt="" draggable="false">
+        <canvas aria-hidden="true" data-labels={JSON.stringify(chapters.map(([, title]) => title))}></canvas>
+      </div>
+      <div class="marker" aria-hidden="true"></div>
+      <p class="hint" id="gesture">Rodem a aliança para explorar <span class="keyboard-hint">· Teclas ← →</span></p>
     </div>
-  </section>
-  <section id="rsvp">
-    <h2>Confirmação de presença</h2>
-    <p id="demo">RSVP em demonstração. Os dados introduzidos ficam apenas no formulário e não são enviados nem guardados pelo site.</p>
-    <form aria-describedby="demo">
-      <label>Nome <input required></label>
-      <label>Vais estar presente?
-        <select required>
-          <option value="">Selecionar</option>
-          <option>Sim</option>
-          <option>Não</option>
-        </select>
-      </label>
-      <label>Número de pessoas <input type="number" min="1"></label>
-      <label>Restrições alimentares <textarea rows="2"></textarea></label>
-      <button type="button" id="demo-button" disabled>Testar confirmação</button>
-      <output id="demo-status" aria-live="polite"></output>
-    </form>
-  </section>
-</main>
-<script is:inline>
-const links = [...document.querySelectorAll('.ring-nav a')];
-const sections = [...document.querySelectorAll('main section')];
+    <div class="content-wrap">
+      <section class="panel" id="inicio" tabindex="-1">
+        <h2>Reservem a data</h2>
+        <p class="lead">Estamos muito felizes por partilhar este dia convosco.</p>
+        <div class="rule"></div>
+        <div class="countdown" id="countdown" role="timer" aria-label="Contagem decrescente">
+          {['Dias', 'Horas', 'Minutos', 'Segundos'].map(unit => <div><strong>—</strong><small>{unit}</small></div>)}
+        </div>
+      </section>
 
-function showSection() {
-  const selected = links.find(link => link.hash === location.hash) || links[0];
-  links.forEach(link => {
-    if (link === selected) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  });
-  sections.forEach(section => { section.hidden = '#' + section.id !== selected.hash; });
-  document.querySelector('#bands').style.transform =
-    'rotate(' + (links.indexOf(selected) * 30) + 'deg)';
-  if (location.hash === selected.hash) {
-    document.getElementById(selected.hash.slice(1)).scrollIntoView();
-  }
+      <section class="panel" id="historia" tabindex="-1">
+        <h2>A nossa história</h2>
+        <p class="lead">Em breve, partilharemos aqui um pouco da nossa história.</p>
+      </section>
+
+      <section class="panel" id="cerimonia" tabindex="-1">
+        <h2>A cerimónia</h2>
+        <img class="venue-art" src="./images/santa-clara.webp" width="1280" height="854" alt="Aguarela da Igreja e Mosteiro de Santa Clara, com a rosácea na fachada de pedra." loading="lazy" decoding="async">
+        <div class="details">
+          <div class="detail"><b><time datetime="2027-06-26">26-06-2027</time></b><span>Sábado</span></div>
+          <div class="detail"><b><time id="ceremony-start" datetime="2027-06-26T14:00:00+01:00">14h00</time></b></div>
+          <div class="detail detail-wide">
+            <b>Igreja e Mosteiro de Santa Clara</b>
+            <address><span>Lg. Doutor Acácio Barbosa, 4480-952 Vila do Conde</span></address>
+            <a class="button" href="https://maps.app.goo.gl/HkHi1iNzEnEyVmeA9">Ver a cerimónia no Google Maps</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="copo-de-agua" tabindex="-1">
+        <h2>Copo de água</h2>
+        <img class="venue-art" src="./images/bosque-eventos.webp" width="1280" height="853" alt="Aguarela do pavilhão envidraçado do Bosque Eventos, rodeado de árvores." loading="lazy" decoding="async">
+        <div class="details">
+          <div class="detail"><b><time datetime="2027-06-26">26-06-2027</time></b><span>Sábado</span></div>
+          <div class="detail"><b>Hora a confirmar</b></div>
+          <div class="detail detail-wide">
+            <b>Bosque Eventos</b>
+            <address><span>R. da Estrada Velha 966, 4485-487 Mindelo</span></address>
+            <a class="button" href="https://maps.app.goo.gl/58vqucmsdrpp5sLY7">Ver o Copo de água no Google Maps</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="rsvp" tabindex="-1">
+        <h2>Vão poder estar connosco?</h2>
+        <p class="lead" id="demo">RSVP em demonstração. Os dados introduzidos ficam apenas no formulário e não são enviados nem guardados pelo site.</p>
+        <form aria-describedby="demo">
+          <label>Nome <input required></label>
+          <label>Vais estar presente?
+            <select required>
+              <option value="">Selecionar</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Número de pessoas <input type="number" min="1"></label>
+          <label>Restrições alimentares <textarea rows="2"></textarea></label>
+          <button class="button" type="button" id="demo-button" disabled>Testar confirmação</button>
+          <output id="demo-status" aria-live="polite"></output>
+        </form>
+      </section>
+    </div>
+  </main>
+  <footer>Com amor, Beatriz &amp; Daniel <span aria-hidden="true">♡</span></footer>
+<script is:inline set:html={ringRenderer} />
+<script is:inline>
+const wheel = document.querySelector('.wheel');
+const canvas = wheel.querySelector('canvas');
+const sections = [...document.querySelectorAll('.panel')];
+const labels = JSON.parse(canvas.dataset.labels);
+const drawRing = createRing(canvas, labels, wheel.querySelector('img'));
+const step = 360 / sections.length;
+let angle = 0;
+let drag = null;
+
+let displayedAngle = 0;
+let frame = 0;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function paint(position = angle) {
+  displayedAngle = position;
+  drawRing(position);
 }
 
-window.addEventListener('hashchange', showSection);
-showSection();
+function animateTo(target, duration = 310, done) {
+  cancelAnimationFrame(frame);
+  const from = displayedAngle;
+  const start = performance.now();
+  if (reducedMotion.matches || from === target) {
+    paint(target);
+    return;
+  }
+  function advance(now) {
+    const t = Math.min(1, (now - start) / duration);
+    paint(from + (target - from) * (1 - (1 - t) ** 3));
+    if (t < 1) frame = requestAnimationFrame(advance);
+    else if (done) done();
+  }
+  frame = requestAnimationFrame(advance);
+}
 
-const today = Object.fromEntries(new Intl.DateTimeFormat('pt-PT', {
-  timeZone: 'Europe/Lisbon', year: 'numeric', month: 'numeric', day: 'numeric'
-}).formatToParts().map(part => [part.type, part.value]));
-const days = (Date.UTC(2027, 5, 26) - Date.UTC(today.year, today.month - 1, today.day)) / 86400000;
-document.querySelector('#countdown').textContent = days > 1 ? 'Faltam ' + days + ' dias para o casamento.'
-  : days === 1 ? 'Falta um dia para o casamento.'
-  : days === 0 ? 'É hoje!' : '';
+function settle(writeHistory) {
+  const turns = Math.round(angle / step);
+  const count = sections.length;
+  const index = ((-turns % count) + count) % count;
+  angle = turns * step;
+  if (writeHistory) animateTo(angle);
+  else { cancelAnimationFrame(frame); paint(); }
+  sections.forEach((panel, i) => { panel.hidden = i !== index; });
+  wheel.setAttribute('aria-valuenow', index + 1);
+  wheel.setAttribute('aria-valuetext', labels[index]);
+  const hash = '#' + sections[index].id;
+  if (writeHistory && location.hash !== hash) history.pushState(null, '', hash);
+}
+
+function syncLocation() {
+  const index = sections.findIndex(panel => '#' + panel.id === location.hash);
+  angle = -Math.max(0, index) * step;
+  settle(false);
+}
+
+wheel.addEventListener('pointerdown', event => {
+  if (drag || event.button !== 0) return;
+  clearTimeout(invitationCue);
+  cancelAnimationFrame(frame);
+  const box = wheel.getBoundingClientRect();
+  const x = event.clientX - box.left - box.width / 2;
+  const y = event.clientY - box.top - box.height / 2;
+  drag = { id:event.pointerId, box, x, y, lastBearing:Math.atan2(y, x), startAngle:displayedAngle, mode:null };
+  angle = displayedAngle;
+  wheel.setPointerCapture(event.pointerId);
+});
+
+wheel.addEventListener('pointermove', event => {
+  if (!drag || event.pointerId !== drag.id) return;
+  const { box } = drag;
+  const x = event.clientX - box.left - box.width / 2;
+  const y = event.clientY - box.top - box.height / 2;
+  const dx = x - drag.x;
+  const dy = y - drag.y;
+  if (!drag.mode) {
+    if (Math.hypot(dx, dy) < 4) return;
+    const nearSide = Math.abs(drag.y) < box.height * .26;
+    drag.mode = nearSide && Math.abs(dx) > 1.4 * Math.abs(dy) ? 'swipe' : 'turn';
+  }
+  if (drag.mode === 'swipe') {
+    angle = drag.startAngle + dx * step / (box.width * .22);
+  } else {
+    const bearing = Math.atan2(y, x);
+    const delta = bearing - drag.lastBearing;
+    angle -= Math.atan2(Math.sin(delta), Math.cos(delta)) * 180 / Math.PI;
+    drag.lastBearing = bearing;
+  }
+  paint();
+});
+
+function finish(event) {
+  if (!drag || event.pointerId !== drag.id) return;
+  if (event.type !== 'pointerup') angle = drag.startAngle;
+  drag = null;
+
+  settle(event.type === 'pointerup');
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) wheel.addEventListener(type, finish);
+
+wheel.addEventListener('keydown', event => {
+  const direction = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1 }[event.key];
+  if (!direction || drag) return;
+  event.preventDefault();
+  clearTimeout(invitationCue);
+  angle -= direction * step;
+  settle(true);
+});
+window.addEventListener('hashchange', syncLocation);
+syncLocation();
+const invitationCue = setTimeout(() => {
+  if (!location.hash && !drag && !reducedMotion.matches) {
+    animateTo(7, 420, () => animateTo(angle, 550));
+  }
+}, 600);
+
+const ceremonyStart = Date.parse(document.getElementById('ceremony-start').dateTime);
+const digits = document.querySelectorAll('#countdown strong');
+function tick() {
+  const seconds = Math.max(0, Math.ceil((ceremonyStart - Date.now()) / 1000));
+  const values = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
+  digits.forEach((digit, i) => { digit.textContent = String(values[i]).padStart(2, '0'); });
+}
+tick();
+setInterval(tick, 1000);
 
 const form = document.querySelector('form');
 const button = document.querySelector('#demo-button');
