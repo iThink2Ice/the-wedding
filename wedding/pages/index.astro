@@ -22,25 +22,58 @@ const chapters = [
     }
     * { box-sizing:border-box }
     html { scroll-behavior:smooth }
-    body { margin:0; color:var(--ink); background:var(--paper); font-family:"DM Sans",sans-serif; }
+    body { margin:0; color:var(--ink); background:radial-gradient(ellipse at 50% 20%, #fbf7ef, var(--paper) 72%); font-family:"DM Sans",sans-serif; }
     button,input,select,textarea { font:inherit }
-    .grain { position:fixed; inset:0; pointer-events:none; opacity:.12; z-index:5; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); }
+    header, footer { position:relative; isolation:isolate; }
+    header::before, footer::before {
+      content:"";
+      position:absolute;
+      inset:0;
+      z-index:-1;
+      pointer-events:none;
+      background:url("./images/invitation-paper.webp") repeat center top / 666px 138px;
+      opacity:.34;
+      mask-image:linear-gradient(to bottom, black 0% 40%, transparent 100%);
+    }
+    footer::before { mask-image:linear-gradient(to bottom, transparent, black 65%); }
     header { text-align:center; padding:34px 20px 8px; }
     .eyebrow { text-transform:uppercase; letter-spacing:.24em; font-size:10px; color:var(--muted); }
     h1,h2,h3,.serif { font-family:"Cormorant Garamond",Georgia,serif; font-weight:400; }
-    header h1 { font-size:clamp(34px,6vw,54px); line-height:1; margin:13px 0 8px; letter-spacing:.015em; }
+    header h1 { margin:0 auto 12px; width:fit-content; }
+    .crest { display:block; height:auto; }
+    header .crest { width:clamp(144px,21svh,204px); }
     header p { margin:0; font-size:12px; color:var(--muted); letter-spacing:.18em; }
-    body { background:radial-gradient(ellipse at 50% 20%, #fbf7ef, var(--paper) 72%); }
-    header h1 { font-style:italic; font-size:clamp(40px,7vw,69px); margin:8px 0; }
-    header h1 i { color:#957444; font-weight:400; }
     header .welcome { font:italic 19px/1.4 "Cormorant Garamond",Georgia,serif; letter-spacing:normal; margin:12px auto 0; max-width:35ch; }
     .stage { text-align:center; padding:8px 16px 4px; }
-    .wheel { width:min(94%,570px); aspect-ratio:1817/866; margin:18px auto 0; position:relative; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .wheel { width:min(67.2%,408px); aspect-ratio:1817/866; margin:18px auto 0; position:relative; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+    :root { --ring-bar-height:76px; }
+    .ring-bar { display:flow-root; }
+    .bar-logo, .bar-end { display:none; }
+    .stage.docked .ring-bar {
+      position:fixed; z-index:10; inset:0 0 auto; height:var(--ring-bar-height);
+      display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center;
+      padding-inline:clamp(6px,2vw,28px);
+      background:rgba(251,247,240,.68); border-bottom:1px solid rgba(179,145,88,.28);
+      -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    }
+    /* Reserve the full ring's space while its navigation bar is fixed. */
+    .stage.docked::before { content:""; display:block; width:min(67.2%,408px); aspect-ratio:1817/866; margin:18px auto 0; }
+    .stage.docked .bar-logo { display:block; width:clamp(42px,8vw,60px); height:auto; }
+    .stage.docked .wheel { width:clamp(94px,27vw,128px); margin:0; }
+    .stage.docked .bar-end { display:flex; align-items:center; justify-content:space-between; gap:4px; padding-left:clamp(3px,1vw,14px); }
+    .compact-label { min-width:0; overflow-wrap:anywhere; text-align:left; font:clamp(14px,3.8vw,20px)/1.1 "Cormorant Garamond",Georgia,serif; }
+    .compact-label small { display:block; font:11px/1.5 "DM Sans",sans-serif; color:var(--muted); }
+    .back-top { display:inline-flex; min-width:44px; min-height:44px; flex:none; align-items:center; justify-content:center; color:var(--ink); font-size:13px; text-underline-offset:3px; }
+    @media (max-width:520px) { .compact-label small { display:none; } }
+    .panel h2 { scroll-margin-top:calc(var(--ring-bar-height) + 12px); }
+    .content-wrap { min-height:calc(100svh - var(--ring-bar-height)); }
+    .wheel { transform-origin:top left; }
     .wheel:active { cursor:grabbing; }
     .wheel::before { content:""; position:absolute; bottom:5%; left:12%; width:76%; height:17%; border-radius:50%; background:#805b32; opacity:.24; filter:blur(8px); }
+    .ring-visual { position:absolute; inset:0; pointer-events:none; }
     .wheel img, .wheel canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .marker { width:7px; height:7px; background:#926d36; transform:rotate(45deg); margin:2px auto 14px; }
-    #inicio { background:transparent; border:0; border-top:1px solid var(--gold-light); border-radius:0; box-shadow:none; }
+    #inicio { background:transparent; border:0; border-top:1px solid #ad843c; border-radius:0; box-shadow:none; }
     body:not(:has(.wheel:focus-visible)) .keyboard-hint { display:none; }
     .hint { text-align:center; color:var(--muted); font-size:10px; letter-spacing:.12em; text-transform:uppercase; margin:0 0 15px; }
     .content-wrap { max-width:760px; margin:0 auto; padding:0 20px 70px; }
@@ -69,6 +102,7 @@ const chapters = [
     .countdown { display:flex; justify-content:center; gap:clamp(12px,4vw,32px); }
     .countdown strong { display:block; font-size:32px; font-weight:400; font-variant-numeric:tabular-nums; }
     .countdown small { display:block; font:10px "DM Sans",sans-serif; letter-spacing:.08em; color:var(--muted); }
+    footer .crest { width:130px; margin:0 auto 12px; }
     footer { text-align:center; padding:25px 20px 38px; color:var(--muted); font-family:"Cormorant Garamond",Georgia,serif; font-size:18px; }
     @media (max-width:480px) {
       header { padding-top:25px }
@@ -78,25 +112,32 @@ const chapters = [
 </style>
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
-  <header>
-    <h1>Beatriz <i>&amp;</i> Daniel</h1>
-    <p><time datetime="2027-06-26">26-06-2027</time></p>
+  <header id="topo">
+    <h1 tabindex="-1"><img class="crest" src="./images/crest.webp" width="391" height="328" alt="Beatriz e Daniel"></h1>
     <p class="welcome">É com grande alegria que vos convidamos para o nosso casamento.</p>
   </header>
   <main>
     <div class="stage">
+      <nav class="ring-bar" aria-label="Navegação do convite">
+      <img class="bar-logo" src="./images/monogram.webp" width="167" height="74" alt="Beatriz e Daniel">
       <div class="wheel" tabindex="0" role="slider" aria-label="Secção do convite" aria-describedby="gesture"
         aria-valuemin="1" aria-valuemax={chapters.length} aria-valuenow="1" aria-valuetext="Início">
-        <img src="./images/polished-band.webp" width="1817" height="866" alt="" draggable="false">
-        <canvas aria-hidden="true" data-labels={JSON.stringify(chapters.map(([, title]) => title))}></canvas>
+        <div class="ring-visual" aria-hidden="true">
+          <img src="./images/polished-band.webp" width="1817" height="866" alt="" draggable="false">
+          <canvas aria-hidden="true" data-labels={JSON.stringify(chapters.map(([, title]) => title))}></canvas>
+        </div>
       </div>
+      <div class="bar-end">
+        <span class="compact-label" aria-hidden="true"><span id="current-chapter">Início</span><small>Rodem a aliança</small></span>
+        <a class="back-top" href="#topo" aria-label="Voltar ao topo">↑ Topo</a>
+      </div>
+      </nav>
       <div class="marker" aria-hidden="true"></div>
       <p class="hint" id="gesture">Rodem a aliança para explorar <span class="keyboard-hint">· Teclas ← →</span></p>
     </div>
     <div class="content-wrap">
       <section class="panel" id="inicio" tabindex="-1">
-        <h2>Reservem a data</h2>
+        <h2 tabindex="-1">Reservem a data</h2>
         <p class="lead">Estamos muito felizes por partilhar este dia convosco.</p>
         <div class="rule"></div>
         <div class="countdown" id="countdown" role="timer" aria-label="Contagem decrescente">
@@ -105,12 +146,12 @@ const chapters = [
       </section>
 
       <section class="panel" id="historia" tabindex="-1">
-        <h2>A nossa história</h2>
+        <h2 tabindex="-1">A nossa história</h2>
         <p class="lead">Em breve, partilharemos aqui um pouco da nossa história.</p>
       </section>
 
       <section class="panel" id="cerimonia" tabindex="-1">
-        <h2>A cerimónia</h2>
+        <h2 tabindex="-1">A cerimónia</h2>
         <img class="venue-art" src="./images/santa-clara.webp" width="1280" height="854" alt="Aguarela da Igreja e Mosteiro de Santa Clara, com a rosácea na fachada de pedra." loading="lazy" decoding="async">
         <div class="details">
           <div class="detail"><b><time datetime="2027-06-26">26-06-2027</time></b><span>Sábado</span></div>
@@ -124,7 +165,7 @@ const chapters = [
       </section>
 
       <section class="panel" id="copo-de-agua" tabindex="-1">
-        <h2>Copo de água</h2>
+        <h2 tabindex="-1">Copo de água</h2>
         <img class="venue-art" src="./images/bosque-eventos.webp" width="1280" height="853" alt="Aguarela do pavilhão envidraçado do Bosque Eventos, rodeado de árvores." loading="lazy" decoding="async">
         <div class="details">
           <div class="detail"><b><time datetime="2027-06-26">26-06-2027</time></b><span>Sábado</span></div>
@@ -138,7 +179,7 @@ const chapters = [
       </section>
 
       <section class="panel" id="rsvp" tabindex="-1">
-        <h2>Vão poder estar connosco?</h2>
+        <h2 tabindex="-1">Vão poder estar connosco?</h2>
         <p class="lead" id="demo">RSVP em demonstração. Os dados introduzidos ficam apenas no formulário e não são enviados nem guardados pelo site.</p>
         <form aria-describedby="demo">
           <label>Nome <input required></label>
@@ -157,7 +198,10 @@ const chapters = [
       </section>
     </div>
   </main>
-  <footer>Com amor, Beatriz &amp; Daniel <span aria-hidden="true">♡</span></footer>
+  <footer>
+    <img class="crest" src="./images/crest.webp" width="391" height="328" alt="" loading="lazy">
+    Com amor, Beatriz &amp; Daniel <span aria-hidden="true">♡</span>
+  </footer>
 <script is:inline set:html={ringRenderer} />
 <script is:inline>
 const wheel = document.querySelector('.wheel');
@@ -173,9 +217,10 @@ let displayedAngle = 0;
 let frame = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+let tossAngle = 0;
 function paint(position = angle) {
   displayedAngle = position;
-  drawRing(position);
+  drawRing(position + tossAngle);
 }
 
 function animateTo(target, duration = 310, done) {
@@ -195,28 +240,133 @@ function animateTo(target, duration = 310, done) {
   frame = requestAnimationFrame(advance);
 }
 
+const stage = document.querySelector('.stage');
+let dockAnimation;
+let tiltAnimation;
+let tossFrame = 0;
+const ringVisual = wheel.querySelector('.ring-visual');
+
+function stopToss() {
+  cancelAnimationFrame(tossFrame);
+  tiltAnimation?.cancel();
+  if (tossAngle) {
+    tossAngle = 0;
+    drawRing(displayedAngle);
+  }
+}
+
+function toss(duration) {
+  // Roll the actual engraved material through one revolution, independently
+  // of the selected chapter. A small bank gives the flight its upward arc.
+  tiltAnimation = ringVisual.animate([
+    {transform:'none', offset:0},
+    {transform:'translateY(-9%) rotate(-12deg) scaleY(.88)', offset:.27},
+    {transform:'translateY(-4%) rotate(5deg) scaleY(1.05)', offset:.65},
+    {transform:'translateY(2%) rotate(-1deg)', offset:.88},
+    {transform:'none', offset:1}
+  ], {duration, easing:'ease-in-out'});
+  const start = performance.now();
+  function turn(now) {
+    const t = Math.min(1, (now - start) / duration);
+    tossAngle = t === 1 ? 0 : 360 * (1 - (1 - t) ** 2);
+    drawRing(displayedAngle + tossAngle);
+    if (t < 1) tossFrame = requestAnimationFrame(turn);
+  }
+  tossFrame = requestAnimationFrame(turn);
+}
+function updateDock() {
+  const docked = stage.getBoundingClientRect().top <= 0;
+  if (stage.classList.contains('docked') === docked) return;
+  const before = wheel.getBoundingClientRect();
+  dockAnimation?.cancel();
+  stopToss();
+  stage.classList.toggle('docked', docked);
+  if (reducedMotion.matches) return;
+  const after = wheel.getBoundingClientRect();
+  const dx = before.left - after.left;
+  const dy = before.top - after.top;
+  const duration = docked ? 720 : 520;
+  if (docked && !drag) toss(duration);
+  dockAnimation = wheel.animate([
+    {transform:`translate(${dx}px, ${dy}px) scale(${before.width / after.width})`},
+    {transform:'none'}
+  ], {duration, easing:'cubic-bezier(.22,.72,.2,1)'});
+}
+window.addEventListener('scroll', updateDock, {passive:true});
+window.addEventListener('resize', updateDock);
+updateDock();
+
+let scrollFrame = 0;
+function stopScroll() {
+  cancelAnimationFrame(scrollFrame);
+}
+for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+  window.addEventListener(type, stopScroll, {passive:true, capture:true});
+}
+
+function scrollToHeading(heading) {
+  stopScroll();
+  const start = window.scrollY;
+  const margin = heading ? parseFloat(getComputedStyle(heading).scrollMarginTop) : 0;
+  const destination = () => heading ? window.scrollY + heading.getBoundingClientRect().top - margin : 0;
+  const distance = Math.abs(destination() - start);
+  const duration = Math.min(1100, 620 + distance * .25);
+  if (reducedMotion.matches || distance < 2) {
+    window.scrollTo({top:destination(), behavior:'instant'});
+    return;
+  }
+  const began = performance.now();
+  function advance(now) {
+    const t = Math.min(1, (now - began) / duration);
+    const eased = t * t * (3 - 2 * t);
+    window.scrollTo({top:start + (destination() - start) * eased, behavior:'instant'});
+    if (t < 1) scrollFrame = requestAnimationFrame(advance);
+  }
+  scrollFrame = requestAnimationFrame(advance);
+}
+
+function focusSection(index) {
+  const heading = sections[index].querySelector('h2');
+  heading.focus({preventScroll:true});
+  scrollToHeading(heading);
+}
+
+document.querySelector('.back-top').addEventListener('click', event => {
+  event.preventDefault();
+  document.querySelector('#topo h1').focus({preventScroll:true});
+  scrollToHeading(null);
+});
+
 function settle(writeHistory) {
   const turns = Math.round(angle / step);
   const count = sections.length;
   const index = ((-turns % count) + count) % count;
+  const changed = Number(wheel.getAttribute('aria-valuenow')) !== index + 1;
   angle = turns * step;
   if (writeHistory) animateTo(angle);
   else { cancelAnimationFrame(frame); paint(); }
   sections.forEach((panel, i) => { panel.hidden = i !== index; });
   wheel.setAttribute('aria-valuenow', index + 1);
   wheel.setAttribute('aria-valuetext', labels[index]);
+  document.getElementById('current-chapter').textContent = labels[index];
   const hash = '#' + sections[index].id;
-  if (writeHistory && location.hash !== hash) history.pushState(null, '', hash);
+  if (writeHistory && changed) {
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    focusSection(index);
+  }
 }
 
 function syncLocation() {
   const index = sections.findIndex(panel => '#' + panel.id === location.hash);
   angle = -Math.max(0, index) * step;
   settle(false);
+  if (index >= 0) focusSection(index);
+  else if (!location.hash) scrollToHeading(null);
 }
 
 wheel.addEventListener('pointerdown', event => {
   if (drag || event.button !== 0) return;
+  stopToss();
   clearTimeout(invitationCue);
   cancelAnimationFrame(frame);
   const box = wheel.getBoundingClientRect();
@@ -263,6 +413,7 @@ wheel.addEventListener('keydown', event => {
   const direction = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1 }[event.key];
   if (!direction || drag) return;
   event.preventDefault();
+  stopToss();
   clearTimeout(invitationCue);
   angle -= direction * step;
   settle(true);
