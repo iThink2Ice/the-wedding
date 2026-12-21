@@ -16,9 +16,11 @@
     "reading-time": "^1.5.0",
     "rehype-external-links": "^3.0.0",
     "remark-gfm": "^4.0.0",
-    "remark-smartypants": "^2.0.0"
+    "remark-smartypants": "^2.0.0",
+    "three": "0.187.0"
   },
   "devDependencies": {
+    "esbuild": "0.25.1",
     "wrangler": "^4.169.0"
   }
 }

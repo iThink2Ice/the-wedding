@@ -1,5 +1,6 @@
 ---
 import ringRenderer from '../scripts/ring.js?raw';
+const { prototypeScript = '' } = Astro.props;
 const chapters = [
   ['inicio', 'Início'], ['historia', 'A nossa história'], ['cerimonia', 'Cerimónia'],
   ['copo-de-agua', 'Copo de água'], ['rsvp', 'RSVP'],
@@ -8,11 +9,13 @@ const chapters = [
 <!doctype html>
 <html lang="pt-PT">
 <head>
+{prototypeScript && <base href="../" />}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Informações para os convidados do casamento de Beatriz e Daniel, a 26-06-2027.">
 <meta name="theme-color" content="#f5f0e7">
-<title>Beatriz e Daniel | 26-06-2027</title>
+<title>{prototypeScript ? 'Aliança 3D · ' : ''}Beatriz e Daniel | 26-06-2027</title>
+{prototypeScript && <meta name="robots" content="noindex" />}
 <style is:inline>
     @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap');
     :root {
@@ -72,6 +75,21 @@ const chapters = [
     .wheel::before { content:""; position:absolute; bottom:5%; left:12%; width:76%; height:17%; border-radius:50%; background:#805b32; opacity:.24; filter:blur(8px); }
     .ring-visual { position:absolute; inset:0; pointer-events:none; }
     .wheel img, .wheel canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .wheel canvas.three-ring { height:325%; top:-112.5%; }
+    .wheel:has(.three-ring) { z-index:1; -webkit-touch-callout:none; }
+    .wheel.carried { z-index:12; cursor:grabbing; }
+    .wheel:has(.three-ring)::before {
+      opacity:calc(.24 - .23 * var(--air,0));
+      filter:blur(calc(8px + 25px * var(--air,0)));
+      transform:translateX(calc(12% * var(--air,0))) scale(calc(1 + .6 * var(--air,0)));
+    }
+    .wheel:has(.three-ring)::after {
+      content:""; position:absolute; z-index:-1; left:22%; right:22%; bottom:6%;
+      height:8%; border-radius:50%; background:#633809; opacity:calc(.28 * var(--contact,1)); filter:blur(4px);
+    }
+    .three-ring { translate:0 var(--rise,0px); }
+    .wheel:has(.three-ring) img { visibility:hidden; }
+    footer a { color:var(--muted); text-underline-offset:4px; }
     .marker { width:7px; height:7px; background:#926d36; transform:rotate(45deg); margin:2px auto 14px; }
     #inicio { background:transparent; border:0; border-top:1px solid #ad843c; border-radius:0; box-shadow:none; }
     body:not(:has(.wheel:focus-visible)) .keyboard-hint { display:none; }
@@ -112,6 +130,7 @@ const chapters = [
 </style>
 </head>
 <body>
+
   <header id="topo">
     <h1 tabindex="-1"><img class="crest" src="./images/crest.webp" width="391" height="328" alt="Beatriz e Daniel"></h1>
     <p class="welcome">É com grande alegria que vos convidamos para o nosso casamento.</p>
@@ -199,16 +218,18 @@ const chapters = [
     </div>
   </main>
   <footer>
+    {prototypeScript && <p><a href="./index.html">Ver a aliança original</a></p>}
     <img class="crest" src="./images/crest.webp" width="391" height="328" alt="" loading="lazy">
     Com amor, Beatriz &amp; Daniel <span aria-hidden="true">♡</span>
   </footer>
+{prototypeScript && <script is:inline set:html={prototypeScript} />}
 <script is:inline set:html={ringRenderer} />
 <script is:inline>
 const wheel = document.querySelector('.wheel');
 const canvas = wheel.querySelector('canvas');
 const sections = [...document.querySelectorAll('.panel')];
 const labels = JSON.parse(canvas.dataset.labels);
-const drawRing = createRing(canvas, labels, wheel.querySelector('img'));
+const drawRing = window.createGoldRing?.(canvas, labels) ?? createRing(canvas, labels, wheel.querySelector('img'));
 const step = 360 / sections.length;
 let angle = 0;
 let drag = null;
@@ -258,7 +279,7 @@ function stopToss() {
 function toss(duration) {
   // Roll the actual engraved material through one revolution, independently
   // of the selected chapter. A small bank gives the flight its upward arc.
-  tiltAnimation = ringVisual.animate([
+  if (!drawRing.is3D) tiltAnimation = ringVisual.animate([
     {transform:'none', offset:0},
     {transform:'translateY(-9%) rotate(-12deg) scaleY(.88)', offset:.27},
     {transform:'translateY(-4%) rotate(5deg) scaleY(1.05)', offset:.65},
@@ -269,7 +290,7 @@ function toss(duration) {
   function turn(now) {
     const t = Math.min(1, (now - start) / duration);
     tossAngle = t === 1 ? 0 : 360 * (1 - (1 - t) ** 2);
-    drawRing(displayedAngle + tossAngle);
+    drawRing(displayedAngle + tossAngle, t);
     if (t < 1) tossFrame = requestAnimationFrame(turn);
   }
   tossFrame = requestAnimationFrame(turn);
@@ -325,7 +346,13 @@ function scrollToHeading(heading) {
   scrollFrame = requestAnimationFrame(advance);
 }
 
+function focusTop() {
+  document.querySelector('#topo h1').focus({preventScroll:true});
+  scrollToHeading(null);
+}
+
 function focusSection(index) {
+  if (sections[index].id === 'inicio') return focusTop();
   const heading = sections[index].querySelector('h2');
   heading.focus({preventScroll:true});
   scrollToHeading(heading);
@@ -333,8 +360,7 @@ function focusSection(index) {
 
 document.querySelector('.back-top').addEventListener('click', event => {
   event.preventDefault();
-  document.querySelector('#topo h1').focus({preventScroll:true});
-  scrollToHeading(null);
+  focusTop();
 });
 
 function settle(writeHistory) {
@@ -351,7 +377,7 @@ function settle(writeHistory) {
   document.getElementById('current-chapter').textContent = labels[index];
   const hash = '#' + sections[index].id;
   if (writeHistory && changed) {
-    if (location.hash !== hash) history.pushState(null, '', hash);
+    if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
     focusSection(index);
   }
 }
@@ -364,6 +390,17 @@ function syncLocation() {
   else if (!location.hash) scrollToHeading(null);
 }
 
+// A second finger can take over from a turn without committing a chapter.
+drawRing.movable?.(wheel, () => {
+  stopToss();
+  dockAnimation?.cancel();
+  cancelAnimationFrame(frame);
+  drag = null;
+  const index = Number(wheel.getAttribute('aria-valuenow')) - 1;
+  angle = -index * step;
+  paint();
+});
+
 wheel.addEventListener('pointerdown', event => {
   if (drag || event.button !== 0) return;
   stopToss();
@@ -374,6 +411,7 @@ wheel.addEventListener('pointerdown', event => {
   const y = event.clientY - box.top - box.height / 2;
   drag = { id:event.pointerId, box, x, y, lastBearing:Math.atan2(y, x), startAngle:displayedAngle, mode:null };
   angle = displayedAngle;
+  drawRing.sampleDrag?.(drag, angle, event.timeStamp);
   wheel.setPointerCapture(event.pointerId);
 });
 
@@ -397,19 +435,28 @@ wheel.addEventListener('pointermove', event => {
     angle -= Math.atan2(Math.sin(delta), Math.cos(delta)) * 180 / Math.PI;
     drag.lastBearing = bearing;
   }
+  drawRing.sampleDrag?.(drag, angle, event.timeStamp);
   paint();
 });
 
 function finish(event) {
   if (!drag || event.pointerId !== drag.id) return;
   if (event.type !== 'pointerup') angle = drag.startAngle;
+  const glide = event.type === 'pointerup' && !reducedMotion.matches
+    && drawRing.coast?.(drag, angle, event.timeStamp, step);
   drag = null;
-
+  if (glide) {
+    angle = glide.target;
+    animateTo(angle, glide.duration, () => settle(true));
+    return;
+  }
   settle(event.type === 'pointerup');
 }
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) wheel.addEventListener(type, finish);
 
-wheel.addEventListener('keydown', event => {
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.isContentEditable || event.target.closest('input, textarea, select, button, video, audio')) return;
   const direction = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1 }[event.key];
   if (!direction || drag) return;
   event.preventDefault();
@@ -421,7 +468,7 @@ wheel.addEventListener('keydown', event => {
 window.addEventListener('hashchange', syncLocation);
 syncLocation();
 const invitationCue = setTimeout(() => {
-  if (!location.hash && !drag && !reducedMotion.matches) {
+  if (!drawRing.is3D && !location.hash && !drag && !reducedMotion.matches) {
     animateTo(7, 420, () => animateTo(angle, 550));
   }
 }, 600);
