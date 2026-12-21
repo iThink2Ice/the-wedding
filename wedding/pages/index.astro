@@ -1,5 +1,4 @@
 ---
-import Story from '../components/Story.astro';
 import Keepsake from '../components/Keepsake.astro';
 import invitation from '../scripts/invitation.js?raw';
 import Countdown from '../components/Countdown.astro';
@@ -7,8 +6,9 @@ import Venue from '../components/Venue.astro';
 import ringRenderer from '../scripts/ring.js?raw';
 const { prototypeScript = '' } = Astro.props;
 const chapters = [
-  ['inicio', 'Início'], ['historia', 'A nossa história'], ['cerimonia', 'Cerimónia'],
-  ['copo-de-agua', 'Copo de água'], ['rsvp', prototypeScript ? 'Resposta' : 'RSVP'],
+  ['inicio', 'Início'], ['cerimonia', 'Cerimónia'],
+  ['copo-de-agua', 'Copo de água'], ['rsvp', 'Confirmações'],
+  ['mais-informacoes', 'Mais Informações'],
 ];
 ---
 <!doctype html>
@@ -52,8 +52,8 @@ const chapters = [
     header .crest { width:clamp(144px,21svh,204px); }
     header p { margin:0; font-size:12px; color:var(--muted); letter-spacing:.18em; }
     header .welcome { font:italic 19px/1.4 "Cormorant Garamond",Georgia,serif; letter-spacing:normal; margin:12px auto 0; max-width:35ch; }
-    .stage { text-align:center; padding:8px 16px 4px; }
-    .wheel { width:min(67.2%,408px); aspect-ratio:1817/866; margin:18px auto 0; position:relative; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .stage { --wheel-width:min(67.2%,408px); text-align:center; padding:8px 16px 4px; }
+    .wheel { width:var(--wheel-width); aspect-ratio:1817/866; margin:18px auto 0; position:relative; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
     :root { --ring-bar-height:76px; }
     .ring-bar { display:flow-root; }
     .bar-logo, .bar-end { display:none; }
@@ -65,7 +65,7 @@ const chapters = [
       -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
     }
     /* Reserve the full ring's space while its navigation bar is fixed. */
-    .stage.docked::before { content:""; display:block; width:min(67.2%,408px); aspect-ratio:1817/866; margin:18px auto 0; }
+    .stage.docked::before { content:""; display:block; width:var(--wheel-width); aspect-ratio:1817/866; margin:18px auto 0; }
     .stage.docked .bar-logo { display:block; width:clamp(42px,8vw,60px); height:auto; }
     .stage.docked .wheel { width:clamp(94px,27vw,128px); margin:0; }
     .stage.docked .bar-end { display:flex; align-items:center; justify-content:space-between; gap:4px; padding-left:clamp(3px,1vw,14px); }
@@ -92,7 +92,7 @@ const chapters = [
       background:none; border:0; pointer-events:none;
       -webkit-backdrop-filter:none; backdrop-filter:none;
     }
-    .stage.floating.docked .wheel { width:min(67.2%,408px); margin:0 auto; pointer-events:auto; }
+    .stage.floating.docked .wheel { width:var(--wheel-width); margin:0 auto; pointer-events:auto; }
     .stage.floating.docked :is(.bar-logo,.bar-end) { display:none; }
     .stage.floating .wheel::before {
       bottom:calc(5% - 5% * var(--hover-height,0));
@@ -210,7 +210,7 @@ const chapters = [
     footer.stationery .countdown { margin-bottom:22px; }
     .stationery :is(input,textarea,select,a,button) { scroll-margin-block:104px 24px; }
     @media (max-width:600px) {
-      .stage.floating .wheel, .stage.floating.docked .wheel, .stage.floating.docked::before { width:min(79%,408px); }
+      .stage { --wheel-width:min(60%,320px); }
       .stage.floating .hint { font-size:12px; text-transform:none; letter-spacing:.03em; }
       .stationery .countdown small { font-size:11px; letter-spacing:.04em; }
       .stationery .countdown div { min-width:0; }
@@ -283,11 +283,6 @@ const chapters = [
         ) : <Countdown />}
       </section>
 
-      <section class="panel" id="historia" hidden={!!prototypeScript} tabindex={prototypeScript ? undefined : -1}>
-        <h2 tabindex="-1">A nossa história</h2>
-        {prototypeScript ? <Story /> : <p class="lead">Em breve, partilharemos aqui um pouco da nossa história.</p>}
-      </section>
-
       {prototypeScript ? <Venue /> : (
         <section class="panel" id="cerimonia" tabindex="-1">
           <h2 tabindex="-1">A cerimónia</h2>
@@ -321,8 +316,8 @@ const chapters = [
       )}
 
       <section class="panel" id="rsvp" tabindex={prototypeScript ? undefined : -1}>
-        <h2 tabindex="-1">Vão poder estar connosco?</h2>
-        <p class="lead" id="demo">{prototypeScript ? 'Formulário de demonstração. As respostas não são enviadas nem guardadas.' : 'RSVP em demonstração. Os dados introduzidos ficam apenas no formulário e não são enviados nem guardados pelo site.'}</p>
+        <h2 tabindex="-1">Confirmações</h2>
+        <p class="lead" id="demo">Formulário de demonstração. As respostas não são enviadas nem guardadas.</p>
         <form aria-describedby="demo">
           <label>Nome <input required></label>
           <label>Vais estar presente?
@@ -339,14 +334,19 @@ const chapters = [
           <output id="demo-status" aria-live="polite"></output>
         </form>
       </section>
+
+      <section class="panel" id="mais-informacoes" hidden={!!prototypeScript} tabindex={prototypeScript ? undefined : -1}>
+        <h2 tabindex="-1">Mais Informações</h2>
+        <p class="lead">Em breve, partilharemos aqui mais detalhes sobre o dia do casamento.</p>
+      </section>
     </div>
   </main>
   <footer class:list={[{ stationery: prototypeScript }]}>
     {prototypeScript && <>
       <Countdown />
       <nav class="chapter-links" aria-label="Outras secções">
-        <a data-step="-1" href="#rsvp"><span aria-hidden="true">←</span><span>Resposta</span></a>
-        <a data-step="1" href="#historia"><span>A nossa história</span><span aria-hidden="true">→</span></a>
+        <a data-step="-1" href="#mais-informacoes"><span aria-hidden="true">←</span><span>Mais Informações</span></a>
+        <a data-step="1" href="#cerimonia"><span>Cerimónia</span><span aria-hidden="true">→</span></a>
       </nav>
     </>}
     {prototypeScript && <p><a href="./index.html">Ver a aliança original</a></p>}
@@ -430,17 +430,26 @@ function toss(duration) {
   tossFrame = requestAnimationFrame(turn);
 }
 const floatingRing = typeof window.createGoldRing === 'function';
+const mobileRing = matchMedia('(max-width:600px)');
 stage.classList.toggle('floating', floatingRing);
 function updateDock() {
   const top = stage.getBoundingClientRect().top;
   if (floatingRing) {
     // The full-size ring starts 8px + 18px below the stage edge.
     const gap = top + 26 - 10;
-    const compact = Math.min(154, Math.max(140, innerWidth * .38));
-    const progress = Math.max(0, Math.min(1, 1 - gap / 200));
+    const mobile = mobileRing.matches;
+    const compact = mobile ? Math.min(132, Math.max(112, innerWidth * .32))
+      : Math.min(154, Math.max(140, innerWidth * .38));
+    // Ease out over the last 64px of scrolling, reaching the fixed bar
+    // 32px later. Match both position and velocity at each end.
+    const lag = mobile && !reducedMotion.matches ? 32 : 0;
+    const offset = lag && gap < lag ? (lag - Math.max(-lag, gap)) ** 2 / (4 * lag) : 0;
+    wheel.style.top = offset && gap > -lag ? offset + 'px' : '';
+    const start = mobile ? 130 : 200;
+    const progress = Math.max(0, Math.min(1, (start - gap) / (start + lag)));
     const eased = progress * progress * (3 - 2 * progress);
     const scale = 1 - eased * (1 - compact / wheel.offsetWidth);
-    stage.classList.toggle('docked', gap <= 0);
+    stage.classList.toggle('docked', gap <= -lag);
     wheel.style.setProperty('--ring-scale', scale);
     stage.style.setProperty('--hint-opacity', 1 - eased);
     drawRing.dock?.(eased);
@@ -457,7 +466,7 @@ function updateDock() {
   const dx = before.left - after.left;
   const dy = before.top - after.top;
   const duration = docked ? 720 : 520;
-  if (docked && !drag) toss(duration);
+  if (docked && !drag && !mobileRing.matches) toss(duration);
   dockAnimation = wheel.animate([
     {transform:`translate(${dx}px, ${dy}px) scale(${before.width / after.width})`},
     {transform:'none'}
@@ -475,28 +484,35 @@ for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
   window.addEventListener(type, stopScroll, {passive:true, capture:true});
 }
 
-function scrollToHeading(heading) {
+function scrollToHeading(heading, turnDuration = 0) {
   stopScroll();
   const start = window.scrollY;
   const margin = heading ? parseFloat(getComputedStyle(heading).scrollMarginTop) : 0;
   const destination = () => heading ? window.scrollY + heading.getBoundingClientRect().top - margin : 0;
   const distance = Math.abs(destination() - start);
-  const duration = floatingRing
+  const entering = mobileRing.matches && heading && !stage.classList.contains('docked');
+  // Give the mobile 3D ring the same time to rise as the standard ring.
+  const duration = floatingRing && !entering
     ? Math.min(920, 30 * Math.sqrt(distance))
     : Math.min(1100, 620 + distance * .25);
   if (reducedMotion.matches || distance < 2) {
     window.scrollTo({top:destination(), behavior:'instant'});
     return 0;
   }
-  const began = performance.now();
+  const delay = entering ? turnDuration + 120 : 0;
+  const began = performance.now() + delay;
   function advance(now) {
+    if (now < began) {
+      scrollFrame = requestAnimationFrame(advance);
+      return;
+    }
     const t = Math.min(1, (now - began) / duration);
     const eased = t * t * (3 - 2 * t);
     window.scrollTo({top:start + (destination() - start) * eased, behavior:'instant'});
     if (t < 1) scrollFrame = requestAnimationFrame(advance);
   }
   scrollFrame = requestAnimationFrame(advance);
-  return duration;
+  return duration + delay;
 }
 
 function focusTop() {
@@ -504,11 +520,11 @@ function focusTop() {
   return scrollToHeading(null);
 }
 
-function focusSection(index) {
+function focusSection(index, turnDuration = 0) {
   if (sections[index].id === 'inicio') return focusTop();
   const heading = sections[index].querySelector('h2');
   heading.focus({preventScroll:true});
-  return scrollToHeading(heading);
+  return scrollToHeading(heading, turnDuration);
 }
 
 document.querySelector('.back-top').addEventListener('click', event => {
@@ -576,17 +592,18 @@ function transitionTo(index, turnDuration, initial) {
   previous?.classList.remove('entering');
   if (previous) previous.inert = false;
 
-  function open() {
+  function open(pendingTurn = 0) {
     showSection(index);
-    const travel = focusSection(index);
+    const travel = focusSection(index, pendingTurn);
     if (!reducedMotion.matches && next.animate) revealSection(next, travel);
   }
   if (initial || !previous || interrupted || reducedMotion.matches || !previous.animate) {
-    open();
+    // Skipping the fade also skips the time it normally gives the ring to turn.
+    open(turnDuration);
     return;
   }
   if (previous === next) {
-    focusSection(index);
+    focusSection(index, turnDuration);
     return;
   }
 
@@ -633,7 +650,7 @@ function settle(writeHistory, initial = false) {
     transitionTo(index, turnDuration, initial);
   } else if (!exit) {
     showSection(index);
-    if (writeHistory && changed) focusSection(index);
+    if (writeHistory && changed) focusSection(index, turnDuration);
   }
 }
 
