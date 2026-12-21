@@ -1,11 +1,14 @@
 ---
+import Story from '../components/Story.astro';
+import Keepsake from '../components/Keepsake.astro';
+import invitation from '../scripts/invitation.js?raw';
 import Countdown from '../components/Countdown.astro';
 import Venue from '../components/Venue.astro';
 import ringRenderer from '../scripts/ring.js?raw';
 const { prototypeScript = '' } = Astro.props;
 const chapters = [
   ['inicio', 'Início'], ['historia', 'A nossa história'], ['cerimonia', 'Cerimónia'],
-  ['copo-de-agua', 'Copo de água'], ['rsvp', 'RSVP'],
+  ['copo-de-agua', 'Copo de água'], ['rsvp', prototypeScript ? 'Resposta' : 'RSVP'],
 ];
 ---
 <!doctype html>
@@ -78,10 +81,11 @@ const chapters = [
     .ring-visual { position:absolute; inset:0; pointer-events:none; }
     .wheel img, .wheel canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .wheel canvas.three-ring { height:325%; top:-112.5%; }
+    .wheel canvas.three-ring.compact-buffer { height:130%; top:-15%; }
     .wheel:has(.three-ring) { z-index:1; -webkit-touch-callout:none; }
     /* Keep the same layout width as the ring passes into fixed positioning.
        Only the visible ring catches gestures above the invitation. */
-    .stage.floating .wheel { transform-origin:center top; scale:var(--ring-scale,1); }
+    .stage.floating .wheel { touch-action:pan-y pinch-zoom; transform-origin:center top; scale:var(--ring-scale,1); }
     .stage.floating :is(.hint,.marker) { opacity:var(--hint-opacity,1); }
     .stage.floating.docked .ring-bar {
       display:flow-root; top:10px; height:auto; padding:0 16px;
@@ -148,10 +152,6 @@ const chapters = [
     /* The prototype shares one paper and type treatment across all chapters. */
     .stationery { --heading-gap:96px; position:relative; }
     .stationery .panel { animation:none; }
-    .stationery .panel.leaving {
-      display:block; position:absolute; inset:0 20px auto;
-      pointer-events:none; user-select:none;
-    }
     @media (max-width:520px) and (min-height:740px) {
       .stationery { --heading-gap:112px; }
     }
@@ -185,8 +185,6 @@ const chapters = [
     .stationery .countdown div { flex:1; }
     .stationery .countdown strong { font-size:clamp(34px,7vw,46px); }
     .stationery .countdown small { font-size:clamp(9px,2.4vw,11px); letter-spacing:.1em; color:#70522c; }
-    .story-crest { display:block; width:clamp(170px,28svh,250px); height:auto; margin:36px auto; }
-    .stationery #historia .lead { font-size:clamp(22px,4vw,28px); max-width:26ch; }
     .stationery #rsvp h2 { max-width:16ch; }
     .stationery #demo { max-width:42ch; font:14px/1.6 "DM Sans",sans-serif; }
     .stationery form { margin-top:32px; gap:22px; text-align:left; }
@@ -205,8 +203,44 @@ const chapters = [
       letter-spacing:normal; padding:10px; min-height:46px; font-size:15px;
       text-decoration:underline 1px var(--gold); text-underline-offset:6px;
     }
-    .stationery #demo-button:hover { color:var(--ink); text-decoration-color:currentColor; }
+    .stationery #demo-button:hover { background:transparent; color:var(--ink); text-decoration-color:currentColor; }
     .stationery output { text-align:center; text-wrap:balance; }
+    .chapter-links { display:flex; justify-content:space-between; max-width:430px; margin:0 auto 18px; gap:12px; }
+    .chapter-links a { display:inline-flex; align-items:center; gap:6px; min-height:46px; padding:4px; color:#795621; font:15px/1.35 "DM Sans",sans-serif; text-decoration-color:var(--gold); }
+    footer.stationery .countdown { margin-bottom:22px; }
+    .stationery :is(input,textarea,select,a,button) { scroll-margin-block:104px 24px; }
+    @media (max-width:600px) {
+      .stage.floating .wheel, .stage.floating.docked .wheel, .stage.floating.docked::before { width:min(79%,408px); }
+      .stage.floating .hint { font-size:12px; text-transform:none; letter-spacing:.03em; }
+      .stationery .countdown small { font-size:11px; letter-spacing:.04em; }
+      .stationery .countdown div { min-width:0; }
+      .stationery #rsvp label { font-size:12px; }
+      .stationery .panel h2 { overflow-wrap:anywhere; }
+    }
+    .guest:not(:empty) { display:block; font-size:clamp(25px,6vw,32px); line-height:1.2; margin-bottom:8px; overflow-wrap:anywhere; }
+    .guest:not(:empty)::after { content:","; }
+    .stationery .calendar {
+      display:inline-flex; min-height:46px; gap:8px; align-items:center; margin-top:5px;
+      color:#795621; font-size:14px; text-decoration-color:var(--gold); text-underline-offset:5px;
+    }
+    .envelope {
+      width:122px; height:76px; margin:12px auto 0; position:relative; perspective:350px;
+      background:linear-gradient(32deg,#f9efdf 49%,transparent 50%),linear-gradient(-32deg,#f1dfc4 49%,#e0c49d 50%);
+      box-shadow:0 6px 12px #63462022; border:1px solid #c7a773;
+    }
+    .envelope::before {
+      content:""; position:absolute; inset:0; background:linear-gradient(#fff9ee,#ebd6b8);
+      clip-path:polygon(0 0,100% 0,50% 66%); transform-origin:top; animation:fold .62s ease-out both;
+    }
+    .envelope::after {
+      content:"B & D"; position:absolute; top:55%; left:50%; translate:-50% -50%;
+      width:34px; line-height:34px; font:italic 11px/34px Georgia,serif; text-align:center;
+      border-radius:50%; background:radial-gradient(circle at 30% 20%,#b56759,#742f29);
+      color:#ffe6bb; border:2px solid #9a5144; box-shadow:inset 0 0 0 1px #e6aa87,0 2px 3px #643c2455;
+      animation:seal .38s .55s both;
+    }
+    @keyframes fold { from { transform:rotateX(164deg); } to { transform:rotateX(0); } }
+    @keyframes seal { from { opacity:0; scale:1.7; } 75% { scale:.94; } to { opacity:1; scale:1; } }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important } }
 </style>
 </head>
@@ -214,7 +248,7 @@ const chapters = [
 
   <header id="topo">
     <h1 tabindex="-1"><img class="crest" src="./images/crest.webp" width="391" height="328" alt="Beatriz e Daniel"></h1>
-    <p class="welcome">É com grande alegria que vos convidamos para o nosso casamento.</p>
+    <p class="welcome">{prototypeScript && <span class="guest"></span>}É com grande alegria que vos convidamos para o nosso casamento.</p>
   </header>
   <main>
     <div class="stage">
@@ -223,7 +257,7 @@ const chapters = [
       <div class="wheel" tabindex="0" role="slider" aria-label="Secção do convite" aria-describedby="gesture"
         aria-valuemin="1" aria-valuemax={chapters.length} aria-valuenow="1" aria-valuetext="Início">
         <div class="ring-visual" aria-hidden="true">
-          <img src="./images/polished-band.webp" width="1817" height="866" alt="" draggable="false">
+          <img src={prototypeScript ? undefined : "./images/polished-band.webp"} width="1817" height="866" alt="" draggable="false">
           <canvas aria-hidden="true" data-labels={JSON.stringify(chapters.map(([, title]) => title))}></canvas>
         </div>
       </div>
@@ -233,19 +267,25 @@ const chapters = [
       </div>
       </nav>
       <div class="marker" aria-hidden="true"></div>
-      <p class="hint" id="gesture">Rodem a aliança para explorar <span class="keyboard-hint">· Teclas ← →</span></p>
+      <p class="hint" id="gesture">{prototypeScript ? 'Deslizem para os lados sobre a aliança' : 'Rodem a aliança para explorar'} <span class="keyboard-hint">· Teclas ← →</span></p>
     </div>
     <div class:list={["content-wrap", { stationery: prototypeScript }]}>
       <section class="panel" id="inicio" tabindex={prototypeScript ? undefined : -1}>
         <h2 tabindex="-1">Reservem a data</h2>
         <p class="lead">Estamos muito felizes por partilhar este dia convosco.</p>
-        {!prototypeScript && <Countdown />}
+        {prototypeScript ? (
+          <a class="calendar" href="./beatriz-daniel.ics" download="Beatriz-e-Daniel.ics">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18m-9 2v7m-3.5-3.5h7"/>
+            </svg>
+            Adicionar ao calendário
+          </a>
+        ) : <Countdown />}
       </section>
 
-      <section class="panel" id="historia" tabindex={prototypeScript ? undefined : -1}>
+      <section class="panel" id="historia" hidden={!!prototypeScript} tabindex={prototypeScript ? undefined : -1}>
         <h2 tabindex="-1">A nossa história</h2>
-        {prototypeScript && <img class="story-crest" src="./images/crest.webp" alt="" width="391" height="328">}
-        <p class="lead">Em breve, partilharemos aqui um pouco da nossa história.</p>
+        {prototypeScript ? <Story /> : <p class="lead">Em breve, partilharemos aqui um pouco da nossa história.</p>}
       </section>
 
       {prototypeScript ? <Venue /> : (
@@ -282,7 +322,7 @@ const chapters = [
 
       <section class="panel" id="rsvp" tabindex={prototypeScript ? undefined : -1}>
         <h2 tabindex="-1">Vão poder estar connosco?</h2>
-        <p class="lead" id="demo">{prototypeScript ? 'Demonstração de RSVP. As respostas não são enviadas nem guardadas.' : 'RSVP em demonstração. Os dados introduzidos ficam apenas no formulário e não são enviados nem guardados pelo site.'}</p>
+        <p class="lead" id="demo">{prototypeScript ? 'Formulário de demonstração. As respostas não são enviadas nem guardadas.' : 'RSVP em demonstração. Os dados introduzidos ficam apenas no formulário e não são enviados nem guardados pelo site.'}</p>
         <form aria-describedby="demo">
           <label>Nome <input required></label>
           <label>Vais estar presente?
@@ -294,18 +334,27 @@ const chapters = [
           </label>
           <label>Número de pessoas <input type="number" min="1"></label>
           <label>Restrições alimentares <textarea rows="2"></textarea></label>
-          <button class="button" type="button" id="demo-button" disabled>Testar confirmação</button>
+          <button class="button" type={prototypeScript ? "submit" : "button"} id="demo-button" disabled>Testar confirmação</button>
+          {prototypeScript && <span hidden class="envelope" aria-hidden="true"></span>}
           <output id="demo-status" aria-live="polite"></output>
         </form>
       </section>
     </div>
   </main>
   <footer class:list={[{ stationery: prototypeScript }]}>
-    {prototypeScript && <Countdown />}
+    {prototypeScript && <>
+      <Countdown />
+      <nav class="chapter-links" aria-label="Outras secções">
+        <a data-step="-1" href="#rsvp"><span aria-hidden="true">←</span><span>Resposta</span></a>
+        <a data-step="1" href="#historia"><span>A nossa história</span><span aria-hidden="true">→</span></a>
+      </nav>
+    </>}
     {prototypeScript && <p><a href="./index.html">Ver a aliança original</a></p>}
     <img class="crest" src="./images/crest.webp" width="391" height="328" alt="" loading="lazy">
     Com amor, Beatriz &amp; Daniel <span aria-hidden="true">♡</span>
   </footer>
+  {prototypeScript && <Keepsake />}
+{prototypeScript && <script is:inline set:html={invitation} />}
 {prototypeScript && <script is:inline set:html={prototypeScript} />}
 <script is:inline set:html={ringRenderer} />
 <script is:inline>
@@ -314,6 +363,7 @@ const canvas = wheel.querySelector('canvas');
 const sections = [...document.querySelectorAll('.panel')];
 const labels = JSON.parse(canvas.dataset.labels);
 const drawRing = window.createGoldRing?.(canvas, labels) ?? createRing(canvas, labels, wheel.querySelector('img'));
+const links = document.querySelectorAll('.chapter-links a');
 const step = 360 / sections.length;
 let angle = 0;
 let drag = null;
@@ -386,7 +436,7 @@ function updateDock() {
   if (floatingRing) {
     // The full-size ring starts 8px + 18px below the stage edge.
     const gap = top + 26 - 10;
-    const compact = Math.min(148, Math.max(114, innerWidth * .32));
+    const compact = Math.min(154, Math.max(140, innerWidth * .38));
     const progress = Math.max(0, Math.min(1, 1 - gap / 200));
     const eased = progress * progress * (3 - 2 * progress);
     const scale = 1 - eased * (1 - compact / wheel.offsetWidth);
@@ -431,10 +481,12 @@ function scrollToHeading(heading) {
   const margin = heading ? parseFloat(getComputedStyle(heading).scrollMarginTop) : 0;
   const destination = () => heading ? window.scrollY + heading.getBoundingClientRect().top - margin : 0;
   const distance = Math.abs(destination() - start);
-  const duration = Math.min(1100, 620 + distance * .25);
+  const duration = floatingRing
+    ? Math.min(920, 30 * Math.sqrt(distance))
+    : Math.min(1100, 620 + distance * .25);
   if (reducedMotion.matches || distance < 2) {
     window.scrollTo({top:destination(), behavior:'instant'});
-    return;
+    return 0;
   }
   const began = performance.now();
   function advance(now) {
@@ -444,18 +496,19 @@ function scrollToHeading(heading) {
     if (t < 1) scrollFrame = requestAnimationFrame(advance);
   }
   scrollFrame = requestAnimationFrame(advance);
+  return duration;
 }
 
 function focusTop() {
   document.querySelector('#topo h1').focus({preventScroll:true});
-  scrollToHeading(null);
+  return scrollToHeading(null);
 }
 
 function focusSection(index) {
   if (sections[index].id === 'inicio') return focusTop();
   const heading = sections[index].querySelector('h2');
   heading.focus({preventScroll:true});
-  scrollToHeading(heading);
+  return scrollToHeading(heading);
 }
 
 document.querySelector('.back-top').addEventListener('click', event => {
@@ -468,71 +521,135 @@ document.querySelector('.stationery')?.addEventListener('animationend', event =>
   if (event.target.matches('.wash')) event.target.closest('.panel').classList.remove('entering');
 });
 
-let outgoing;
+const footer = document.querySelector('footer');
+let exit;
 let entrances = [];
-function transitionTo(next) {
-  const previous = sections.find(panel => !panel.hidden);
-  if (previous === next) return;
-  const skipExit = entrances.some(animation => animation.playState === 'running');
-  outgoing?.cancel();
-  for (const animation of entrances) animation.cancel();
-  entrances = [];
-  for (const panel of sections) {
-    panel.classList.remove('leaving', 'entering');
-    panel.inert = false;
-  }
-  if (reducedMotion.matches || !previous || !next.animate) return;
-
-  // The outgoing chapter stays visible briefly, outside the layout and
-  // hidden from assistive technology while the new heading receives focus.
-  const distance = Math.abs(previous.getBoundingClientRect().top - 100);
-  if (!skipExit) {
-    previous.inert = true;
-    previous.classList.add('leaving');
-    outgoing = previous.animate([{opacity:1}, {opacity:0}], {duration:185, easing:'ease-out'});
-    outgoing.onfinish = () => {
-      previous.classList.remove('leaving');
-      previous.inert = false;
-    };
-  }
-
-  const delay = 165 + Math.min(280, distance * .62);
-  next.style.setProperty('--wash-delay', (delay + 110) + 'ms');
-  if (next.classList.contains('venue')) next.classList.add('entering');
-  const times = { H2:0, H3:570, ADDRESS:655, A:735 };
-  for (const [i, child] of Array.from(next.children).entries()) {
-    if (child.classList.contains('wash')) continue;
-    const offset = child.classList.contains('when') ? 360 : times[child.tagName] ?? i * 95;
-    const motion = child.tagName === 'H2' ? 'none' : 'translateY(7px)';
-    entrances.push(child.animate([{opacity:0, transform:motion}, {opacity:1, transform:'none'}],
-      {duration:420, delay:delay + offset, fill:'backwards', easing:'cubic-bezier(.22,.65,.3,1)'}));
-  }
+function showSection(index) {
+  sections.forEach((panel, i) => { panel.hidden = i !== index; });
 }
 
-function settle(writeHistory) {
+function revealSection(next, travel) {
+  // Start the title during the last part of the actual scroll. A ring
+  // already at the top needs no extra travel or artificial pause.
+  const titleAt = travel * .74;
+  const washAt = titleAt + 205;
+  const washDuration = 1100;
+  const detailsAt = washAt + washDuration * .65;
+  const venue = next.classList.contains('venue');
+  if (venue) {
+    next.style.setProperty('--wash-delay', washAt + 'ms');
+    next.style.setProperty('--wash-duration', washDuration + 'ms');
+    next.classList.add('entering');
+  }
+
+  function appear(element, delay, rise = 7) {
+    const from = {opacity:0, translate:'0 ' + rise + 'px'};
+    entrances.push(element.animate([from, {opacity:1, translate:'0 0'}], {
+      delay, duration:410, fill:'backwards', easing:'cubic-bezier(.22,.68,.32,1)'
+    }));
+  }
+  // The title is the scroll anchor, so only change its opacity.
+  appear(next.querySelector('h2'), titleAt, 0);
+  if (venue) {
+    const details = next.querySelectorAll('.when, h3, address, a');
+    details.forEach((element, i) => appear(element, detailsAt + i * 95));
+  } else {
+    Array.from(next.children).slice(1).forEach((element, i) => appear(element, titleAt + 120 + i * 105));
+  }
+  appear(footer, venue ? detailsAt + 310 : titleAt + 320, 0);
+}
+
+function transitionTo(index, turnDuration, initial) {
+  const next = sections[index];
+  // Start the selected watercolour during the turn, before the panel opens.
+  const artwork = next.querySelector('.wash img');
+  if (artwork) artwork.loading = 'eager';
+  const previous = sections.find(panel => !panel.hidden);
+  // A new selection supersedes any pending swap. Keep the current paper
+  // visible while the ring finishes turning, including on repeated keys.
+  stopScroll();
+  exit?.cancel();
+  exit = null;
+  const interrupted = entrances.some(animation => animation.playState === 'running');
+  for (const animation of entrances) animation.cancel();
+  entrances = [];
+  previous?.classList.remove('entering');
+  if (previous) previous.inert = false;
+
+  function open() {
+    showSection(index);
+    const travel = focusSection(index);
+    if (!reducedMotion.matches && next.animate) revealSection(next, travel);
+  }
+  if (initial || !previous || interrupted || reducedMotion.matches || !previous.animate) {
+    open();
+    return;
+  }
+  if (previous === next) {
+    focusSection(index);
+    return;
+  }
+
+  // At 70% of a cubic ease-out the ring has covered 97% of its turn.
+  // A momentum flick has already landed and can start the fade at once.
+  const timing = {delay:turnDuration * .7, duration:215, easing:'ease-in', fill:'forwards'};
+  previous.inert = true;
+  const fade = previous.animate([{opacity:1}, {opacity:0}], timing);
+  const footerFade = footer.animate([{opacity:1}, {opacity:0}], timing);
+  exit = fade;
+  fade.oncancel = () => footerFade.cancel();
+  fade.onfinish = () => {
+    if (exit !== fade) return;
+    exit = null;
+    previous.inert = false;
+    fade.cancel();
+    footerFade.cancel();
+    open();
+  };
+}
+
+function settle(writeHistory, initial = false) {
   const turns = Math.round(angle / step);
   const count = sections.length;
   const index = ((-turns % count) + count) % count;
   const changed = Number(wheel.getAttribute('aria-valuenow')) !== index + 1;
   angle = turns * step;
-  if (writeHistory) animateTo(angle);
+  const turnDuration = writeHistory && displayedAngle !== angle ? 310 : 0;
+  if (writeHistory) animateTo(angle, turnDuration);
   else { cancelAnimationFrame(frame); paint(); }
-  if (floatingRing && changed) transitionTo(sections[index]);
-  sections.forEach((panel, i) => { panel.hidden = i !== index; });
   wheel.setAttribute('aria-valuenow', index + 1);
   wheel.setAttribute('aria-valuetext', labels[index]);
   document.getElementById('current-chapter').textContent = labels[index];
+  for (const link of links) {
+    const target = (index + Number(link.dataset.step) + count) % count;
+    link.href = location.pathname + location.search + '#' + sections[target].id;
+    link.querySelector('span:not([aria-hidden])').textContent = labels[target];
+  }
   const hash = '#' + sections[index].id;
-  if (writeHistory && changed) {
-    if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
-    focusSection(index);
+  if (writeHistory && changed && location.hash !== hash) {
+    history.pushState(null, '', location.pathname + location.search + hash);
+  }
+  if (floatingRing && changed) {
+    transitionTo(index, turnDuration, initial);
+  } else if (!exit) {
+    showSection(index);
+    if (writeHistory && changed) focusSection(index);
   }
 }
 
-function syncLocation() {
+for (const link of links) link.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  angle -= Number(link.dataset.step) * step;
+  settle(true);
+});
+
+function syncLocation(event) {
   const index = sections.findIndex(panel => '#' + panel.id === location.hash);
+  const changed = Number(wheel.getAttribute('aria-valuenow')) !== Math.max(0, index) + 1;
   angle = -Math.max(0, index) * step;
-  settle(false);
+  settle(false, !event);
+  if (floatingRing && changed) return;
   if (index >= 0) focusSection(index);
   else if (!location.hash) scrollToHeading(null);
 }
@@ -570,12 +687,21 @@ wheel.addEventListener('pointermove', event => {
   const dx = x - drag.x;
   const dy = y - drag.y;
   if (!drag.mode) {
-    if (Math.hypot(dx, dy) < 4) return;
-    const nearSide = Math.abs(drag.y) < box.height * .26;
-    drag.mode = nearSide && Math.abs(dx) > 1.4 * Math.abs(dy) ? 'swipe' : 'turn';
+    if (floatingRing && event.pointerType === 'touch') {
+      if (Math.hypot(dx, dy) < 9) return;
+      drag.mode = Math.abs(dx) > 1.3 * Math.abs(dy) ? 'swipe' : 'scroll';
+    } else {
+      if (Math.hypot(dx, dy) < 4) return;
+      const nearSide = Math.abs(drag.y) < box.height * .26;
+      drag.mode = nearSide && Math.abs(dx) > 1.4 * Math.abs(dy) ? 'swipe' : 'turn';
+    }
   }
+  if (drag.mode === 'scroll') return;
   if (drag.mode === 'swipe') {
-    angle = drag.startAngle + dx * step / (box.width * .22);
+    const touch = floatingRing && event.pointerType === 'touch';
+    const distance = touch ? Math.max(65, box.width * .25) : box.width * .22;
+    const turns = dx / distance;
+    angle = drag.startAngle + step * (touch ? Math.max(-1, Math.min(1, turns)) : turns);
   } else {
     const bearing = Math.atan2(y, x);
     const delta = bearing - drag.lastBearing;
@@ -588,6 +714,12 @@ wheel.addEventListener('pointermove', event => {
 
 function finish(event) {
   if (!drag || event.pointerId !== drag.id) return;
+  if (floatingRing && (event.type !== 'pointerup' || drag.mode === 'scroll')) {
+    drag = null;
+    angle = -(Number(wheel.getAttribute('aria-valuenow')) - 1) * step;
+    animateTo(angle);
+    return;
+  }
   if (floatingRing && !drag.mode && event.type === 'pointerup' && stage.classList.contains('docked')) {
     drag = null;
     angle = -(Number(wheel.getAttribute('aria-valuenow')) - 1) * step;
@@ -597,7 +729,7 @@ function finish(event) {
   }
   if (event.type !== 'pointerup') angle = drag.startAngle;
   const glide = event.type === 'pointerup' && !reducedMotion.matches
-    && drawRing.coast?.(drag, angle, event.timeStamp, step);
+    && drawRing.coast?.(drag, angle, event.timeStamp, step, event.pointerType === 'touch');
   drag = null;
   if (glide) {
     angle = glide.target;
@@ -616,6 +748,12 @@ document.addEventListener('keydown', event => {
   }
   if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.target.isContentEditable || event.target.closest('input, textarea, select, button, video, audio')) return;
+  if (floatingRing && event.target === wheel && !drag && ['Home','End'].includes(event.key)) {
+    event.preventDefault();
+    angle = event.key === 'Home' ? 0 : step;
+    settle(true);
+    return;
+  }
   const direction = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1 }[event.key];
   if (!direction || drag) return;
   event.preventDefault();
@@ -637,20 +775,32 @@ const digits = document.querySelectorAll('#countdown strong');
 function tick() {
   const seconds = Math.max(0, Math.ceil((ceremonyStart - Date.now()) / 1000));
   const values = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
-  digits.forEach((digit, i) => { digit.textContent = String(values[i]).padStart(2, '0'); });
+  digits.forEach((digit, i) => {
+    const value = String(values[i]).padStart(2, '0');
+    if (digit.textContent !== value) digit.textContent = value;
+  });
 }
-tick();
-setInterval(tick, 1000);
+let clockTimer;
+function updateClock() {
+  clearInterval(clockTimer);
+  if (!digits.length || document.hidden) return;
+  tick();
+  clockTimer = setInterval(tick, 1000);
+}
+document.addEventListener('visibilitychange', updateClock);
+updateClock();
 
 const form = document.querySelector('form');
 const button = document.querySelector('#demo-button');
-form.addEventListener('submit', event => event.preventDefault());
-button.disabled = false;
-button.addEventListener('click', () => {
-  if (form.reportValidity()) {
-    document.querySelector('#demo-status').textContent = 'Teste concluído. Nenhuma resposta foi enviada ou guardada.';
-  }
-});
+if (button) button.disabled = false;
+if (!floatingRing) {
+  form.addEventListener('submit', event => event.preventDefault());
+  button.addEventListener('click', () => {
+    if (form.reportValidity()) {
+      document.querySelector('#demo-status').textContent = 'Teste concluído. Nenhuma resposta foi enviada ou guardada.';
+    }
+  });
+}
 </script>
 </body>
 </html>

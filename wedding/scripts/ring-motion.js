@@ -93,6 +93,10 @@ export function movable(wheel, cancelNavigation) {
     }
     landing = requestAnimationFrame(settle);
   }
+  // Two fingers on the band carry it. A single finger can scroll normally.
+  wheel.addEventListener('touchmove', event => {
+    if (origin && event.touches.length === 2 && event.cancelable) event.preventDefault();
+  }, {passive:false});
   wheel.addEventListener('contextmenu', event => event.preventDefault());
   wheel.addEventListener('pointerdown', event => {
     if (landing) {

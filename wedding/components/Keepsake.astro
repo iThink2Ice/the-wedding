@@ -1,0 +1,41 @@
+---
+/* Add approved photographs here, with a description in Portuguese.
+   Paths are relative to wedding/public, e.g. ./images/gallery/01.webp. */
+const photos: { src: string; alt: string }[] = [];
+const drawings = [
+  { src:'./images/santa-clara.webp', alt:'Igreja e Mosteiro de Santa Clara' },
+  { src:'./images/bosque-eventos.webp', alt:'Bosque Eventos' },
+];
+---
+<template id="album-template">
+  <h2 tabindex="-1">O nosso dia</h2>
+  <p class="lead">Obrigado por fazerem parte da nossa história.</p>
+  {!photos.length && <p class="pending">Em breve, vamos partilhar aqui as fotografias do casamento.</p>}
+  <div class="album" data-sample={!photos.length ? 'true' : 'false'}>
+    {(photos.length ? photos : drawings).map(({src,alt}) =>
+      <button type="button" aria-label={'Ampliar · ' + alt}><img src={src} alt={alt} loading="lazy"></button>
+    )}
+  </div>
+  <dialog aria-label="Fotografias do casamento">
+    <button class="close" type="button" aria-label="Fechar">×</button>
+    <img alt="">
+    <div class="controls">
+      <button type="button" aria-label="Anterior">←</button>
+      <span aria-live="polite"></span>
+      <button type="button" aria-label="Seguinte">→</button>
+    </div>
+  </dialog>
+</template>
+
+<style is:inline>
+  .album { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:18px; margin:30px auto; }
+  .album button, dialog button { cursor:pointer; padding:0; background:none; border:none; color:var(--ink); }
+  .album img { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; }
+  .pending { color:var(--muted); line-height:1.55; }
+  dialog { padding:0 14px; max-width:94vw; background:var(--paper); border:none; }
+  dialog::backdrop { background:#271e14be; }
+  dialog img { display:block; margin:auto; max-width:85vw; max-height:72svh; }
+  dialog button { min-width:48px; min-height:48px; font-size:24px; }
+  .close { display:block; margin-left:auto; }
+  .controls { display:flex; align-items:center; justify-content:space-between; }
+</style>

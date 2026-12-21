@@ -1,0 +1,126 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+// Only include the selected years. A dotted suffix gives the order within a year.
+const files = import.meta.glob<{ default: ImageMetadata }>('../../resources/20*.jpeg');
+// Draft captions in filename order, ready to replace with personal memories.
+const memories = [
+  {year:2016, captions:['Nós os dois, ainda tão miúdos.']},
+  {year:2017, captions:['Nariz com nariz.']},
+  {year:2018, captions:['Dois sorrisos na mesma fotografia.', 'E aquele olhar de sempre.']},
+  {year:2019, captions:['Uma pausa à beira do lago.']},
+  {year:2020, captions:['Na relva, muito bem acompanhados.']},
+  {year:2021, captions:['Um beijo em dia de festa.']},
+  {year:2022, captions:['Quatro patas e uma manta vermelha.', 'Um passeio de inverno.']},
+  {year:2023, captions:['Rio acima, a dois.', 'O último sol do dia.']},
+  {year:2024, captions:['Com a cidade aos nossos pés.', 'Pés na areia.']},
+  {year:2025, captions:['Tanto espaço para os nossos sonhos.', 'Um anel ao pôr do sol.']},
+];
+const years = await Promise.all(memories.map(async memory => {
+  const sources = ['', '.1', '.2'].map(n => files['../../resources/' + memory.year + n + '.jpeg']).filter(Boolean);
+  const pictures = await Promise.all(sources.map(async load => {
+    const { default: src } = await load();
+    const [small, large] = await Promise.all([800,1440].map(width =>
+      getImage({src, width:Math.min(src.width,width), format:'webp', quality:84})));
+    return {
+      width:src.width, height:src.height,
+      thumb:small.src.replace(/^\//,''), full:large.src.replace(/^\//,''),
+    };
+  }));
+  return {...memory,pictures};
+}));
+---
+<div class="memories" role="region" aria-label="Fotografias por ano">
+  <ol class="timeline">
+    {years.map(({year,pictures,captions}) =>
+      <li>
+        <h3><time datetime={String(year)}>{year}</time></h3>
+        <div class:list={['prints',{stack:pictures.some(p=>p.width>p.height)}]}>
+          {pictures.map((photo,i) =>
+            <figure>
+              <button type="button" data-full={photo.full} aria-label={'Ampliar fotografia ' + (i+1) + ' de ' + year}>
+                <img src={photo.thumb} width={photo.width} height={photo.height} alt={captions[i]} loading="lazy" decoding="async">
+              </button>
+              <figcaption>{captions[i]}</figcaption>
+            </figure>
+          )}
+        </div>
+      </li>
+    )}
+  </ol>
+  <dialog aria-label="Fotografia ampliada">
+    <button class="dismiss" type="button" aria-label="Fechar">×</button>
+    <img alt="">
+    <div class="controls">
+      <button type="button" aria-label="Fotografia anterior">←</button>
+      <span aria-live="polite"></span>
+      <button type="button" aria-label="Fotografia seguinte">→</button>
+    </div>
+  </dialog>
+</div>
+
+<style is:inline>
+  .memories { max-width:650px; margin:34px auto 0; }
+  .memories button { border:0; background:none; cursor:pointer; padding:0; color:#795621; min-height:46px; }
+  .timeline { margin:0; padding:0; list-style:none; }
+  .timeline li { position:relative; padding:0 0 42px 28px; }
+  .timeline li::before {
+    content:""; position:absolute; top:17px; bottom:-17px; left:6px; width:1px;
+    background:var(--gold-light);
+  }
+  .timeline li:last-child::before { bottom:0; background:linear-gradient(var(--gold-light),transparent); }
+  .timeline li::after {
+    content:""; position:absolute; top:13px; left:2px; width:9px; height:9px;
+    transform:rotate(45deg); background:var(--gold); box-shadow:0 0 0 4px var(--paper);
+  }
+  .timeline h3 { margin:0 0 14px; text-align:left; font-size:30px; line-height:34px; letter-spacing:.08em; color:#805b28; }
+  .timeline .prints { display:flex; align-items:center; justify-content:center; gap:18px; }
+  .timeline figure { flex:1; min-width:0; margin:0; width:100%; max-width:460px; }
+  .timeline button { display:block; width:100%; padding:5px; background:#fffdf7; box-shadow:0 3px 9px #62452224; }
+  .timeline img { display:block; width:100%; height:auto; }
+  .timeline figcaption { margin-top:10px; text-wrap:balance; color:var(--muted); font:italic 19px/1.26 "Cormorant Garamond",Georgia,serif; }
+  .memories .dismiss { margin-left:auto; display:block; }
+  @media(min-width:601px) {
+    .timeline li { padding-left:114px; }
+    .timeline li::before { left:86px; }
+    .timeline li::after { left:82px; }
+    .timeline h3 { position:absolute; left:0; top:0; }
+    .timeline figure:only-child { margin-right:auto; }
+  }
+  @media(max-width:600px) {
+    .timeline .prints { gap:12px; align-items:flex-start; }
+    .timeline .stack { flex-direction:column; gap:24px; }
+    .timeline figcaption { font-size:18px; }
+  }
+</style>
+<script is:inline>
+(() => {
+  const root = document.querySelector('.memories');
+  const photos = [...root.querySelectorAll('.prints button')];
+  const viewer = root.querySelector('dialog');
+  let enlarged = 0;
+  function enlarge(index) {
+    enlarged=(index+photos.length)%photos.length;
+    const target=photos[enlarged];
+    const image=viewer.querySelector('img');
+    image.src=target.dataset.full;
+    image.alt=target.querySelector('img').alt;
+    viewer.querySelector('span').textContent=target.closest('li').querySelector('time').textContent+' · '+(enlarged+1)+' / '+photos.length;
+  }
+  photos.forEach((button,i)=>button.onclick=()=>{viewer.showModal(); enlarge(i);});
+  viewer.querySelector('.dismiss').onclick=()=>viewer.close();
+  viewer.querySelector('.controls button:first-child').onclick=()=>enlarge(enlarged-1);
+  viewer.querySelector('.controls button:last-child').onclick=()=>enlarge(enlarged+1);
+  viewer.addEventListener('close',()=>{
+    if (!root.closest('.panel').hidden) photos[enlarged].focus();
+  });
+  viewer.addEventListener('keydown',event=>{
+    event.stopPropagation();
+    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    enlarge(enlarged + (event.key==='ArrowRight'?1:-1));
+  });
+  window.addEventListener('hashchange',()=>viewer.close());
+})();
+</script>

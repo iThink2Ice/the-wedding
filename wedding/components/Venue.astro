@@ -3,7 +3,7 @@ const { reception = false } = Astro.props;
 const id = reception ? 'copo-de-agua' : 'cerimonia';
 const map = reception ? 'https://maps.app.goo.gl/58vqucmsdrpp5sLY7' : 'https://maps.app.goo.gl/HkHi1iNzEnEyVmeA9';
 ---
-<section id={id} class="panel venue" aria-labelledby={id + '-title'}>
+<section id={id} class="panel venue" hidden aria-labelledby={id + '-title'}>
   <h2 id={id + '-title'} tabindex="-1">{reception ? 'Copo de água' : 'A cerimónia'}</h2>
   <p class="when">
     <span>Sábado</span>
@@ -14,7 +14,7 @@ const map = reception ? 'https://maps.app.goo.gl/58vqucmsdrpp5sLY7' : 'https://m
     <img src={reception ? './images/bosque-eventos.webp' : './images/santa-clara.webp'}
       width="1280" height={reception ? 853 : 854}
       alt={reception ? 'Aguarela do pavilhão envidraçado do Bosque Eventos, rodeado de árvores.' : 'Aguarela da Igreja e Mosteiro de Santa Clara, com a rosácea na fachada de pedra.'}
-      decoding="async">
+      loading="lazy" decoding="async">
   </div>
   <h3>{reception ? 'Bosque Eventos' : 'Igreja e Mosteiro de Santa Clara'}</h3>
   <address>
@@ -78,7 +78,7 @@ const map = reception ? 'https://maps.app.goo.gl/58vqucmsdrpp5sLY7' : 'https://m
         mask-image:var(--pool),var(--pool),var(--pool),var(--pool);
         mask-position:36% 47%,67% 56%,51% 27%,43% 77%;
         mask-repeat:no-repeat;
-        animation:absorb 1150ms var(--wash-delay,240ms) cubic-bezier(.36,.25,.32,1) both;
+        animation:absorb var(--wash-duration,1100ms) var(--wash-delay,240ms) cubic-bezier(.36,.25,.32,1) both;
       }
     }
   }

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Beatriz e Daniel//Casamento//PT
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:20270626-cerimonia@the-wedding.beatrizdaniel.workers.dev
+DTSTAMP:20261221T180835Z
+DTSTART:20270626T130000Z
+SUMMARY:Casamento de Beatriz e Daniel
+LOCATION:Igreja e Mosteiro de Santa Clara\, Lg. Doutor Acácio Barbosa\,
+  4480-952 Vila do Conde
+DESCRIPTION:Cerimónia às 14h00 em Vila do Conde.\n
+ Mapa: https://maps.app.goo.gl/HkHi1iNzEnEyVmeA9\n
+ Copo de água: Bosque Eventos\, R. da Estrada Velha 966\, Mindelo.\n
+ Mapa: https://maps.app.goo.gl/58vqucmsdrpp5sLY7
+URL:https://the-wedding.beatrizdaniel.workers.dev/
+END:VEVENT
+END:VCALENDAR

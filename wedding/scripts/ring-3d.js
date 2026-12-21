@@ -11,14 +11,15 @@ const restingTilt = .285;
 function makeBand() {
   // A convex outside and rounded edges meet a flatter comfort-fit interior.
   const profile = [];
-  for (let i = 0; i <= 96; i++) {
-    const angle = tau * i / 96 - Math.PI / 2;
+  const segments = 64;
+  for (let i = 0; i <= segments; i++) {
+    const angle = tau * i / segments - Math.PI / 2;
     const c = Math.cos(angle);
     const s = Math.sin(angle);
     const radius = .937 + .063 * Math.sign(c) * Math.pow(Math.abs(c), c > 0 ? .87 : .38);
     profile.push(new Vector2(radius, .224 * Math.sign(s) * Math.pow(Math.abs(s), .68)));
   }
-  const geometry = new LatheGeometry(profile, 256, -Math.PI);
+  const geometry = new LatheGeometry(profile, 192, -Math.PI);
   const { uv } = geometry.attributes;
   for (let i = 0; i < uv.count; i++) {
     const point = profile[i % profile.length];
@@ -49,12 +50,13 @@ function makeEngravings(labels) {
     pen.strokeText(text, x, y, width);
     pen.restore();
   }
-  pen.font = 'italic 86px Georgia, serif';
+  const small = matchMedia('(max-width: 600px)').matches;
+  pen.font = small ? 'italic 96px Georgia, serif' : 'italic 86px Georgia, serif';
   const spacing = tile.width / labels.length;
   labels.forEach((title, i) => engrave(title, tile.width / 2 + i * spacing, 112, spacing * .86));
   // Repeat across the edge so the last two titles wrap onto the back.
   labels.forEach((title, i) => engrave(title, -tile.width / 2 + i * spacing, 112, spacing * .86));
-  pen.font = '60px Georgia, serif';
+  pen.font = small ? '68px Georgia, serif' : '60px Georgia, serif';
   engrave('Beatriz & Daniel · 26-06-2027', tile.width / 2, 336);
   const texture = new CanvasTexture(tile);
   texture.wrapS = RepeatWrapping;
@@ -221,7 +223,7 @@ function controlView(canvas, pose, lean, render) {
   }
 
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(update);
+    if (!document.hidden && !frame) frame = requestAnimationFrame(update);
   }
   function update(now) {
     frame = 0;
@@ -243,6 +245,7 @@ function controlView(canvas, pose, lean, render) {
     if (!opening) return;
     opening.finish();
     opening = null;
+    pose.opening = false;
     render();
   }
   for (const type of ['pointerdown', 'keydown', 'scroll', 'hashchange']) {
@@ -257,8 +260,16 @@ function controlView(canvas, pose, lean, render) {
     render();
   });
 
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      glintStart = null;
+      pose.shine = 0;
+    } else schedule();
+  });
   function aim(x, y) {
-    if (reduced.matches) return;
+    if (reduced.matches || document.hidden) return;
     target.set(clamp(x), clamp(y));
     if (!opening) schedule();
   }
@@ -274,13 +285,17 @@ function controlView(canvas, pose, lean, render) {
   let baseline;
   window.addEventListener('orientationchange', () => { baseline = null; });
   window.addEventListener('deviceorientation', ({beta, gamma}) => {
-    if (beta == null || gamma == null || reduced.matches || wheel.matches(':active')) return;
+    if (beta == null || gamma == null || document.hidden || reduced.matches || opening || wheel.matches(':active')) return;
     baseline ??= {beta, gamma};
     const a = (screen.orientation?.angle ?? 0) * Math.PI / 180;
     const x = (gamma - baseline.gamma)/20;
     const y = (beta - baseline.beta)/20;
-    aim(x*Math.cos(a) + y*Math.sin(a), y*Math.cos(a) - x*Math.sin(a));
+    const horizontal = clamp(x*Math.cos(a) + y*Math.sin(a));
+    const vertical = clamp(y*Math.cos(a) - x*Math.sin(a));
+    // Ignore sensor jitter smaller than about one degree.
+    if (Math.hypot(horizontal-target.x, vertical-target.y) >= .05) aim(horizontal, vertical);
   });
+  pose.opening = !!opening;
   return {dock, reveal() { if (opening) schedule(); else render(); }};
 }
 
@@ -291,13 +306,16 @@ function sampleDrag(drag, angle, time) {
   while (samples.length > 2 && samples[1].time < time - 90) samples.shift();
 }
 
-function coast(drag, angle, time, step) {
+function coast(drag, angle, time, step, touch) {
   const first = drag.samples[0];
   const last = drag.samples.at(-1);
   if (time - last.time > 80 || Math.abs(last.angle - first.angle) < 6) return;
   const speed = clamp((last.angle - first.angle) / Math.max(24, time - first.time));
   if (Math.abs(speed) < .22) return;
-  const target = Math.round((angle + speed * Math.abs(speed) * step * 1.65) / step) * step;
+  // Keep the flick on a phone to one chapter, even on the compact band.
+  const origin = Math.round(drag.startAngle / step);
+  const projected = Math.round((angle + speed * Math.abs(speed) * step * 1.65) / step);
+  const target = (touch ? origin + clamp(projected - origin) : projected) * step;
   const travel = (target - angle) / speed;
   if (travel < 20) return;
   // Match the initial derivative of the cubic ease to the flick.
@@ -306,7 +324,10 @@ function coast(drag, angle, time, step) {
 
 window.createGoldRing = (canvas, labels) => {
   const gl = canvas.getContext('webgl2', {alpha:true, antialias:true});
-  if (!gl) return null;
+  if (!gl) {
+    canvas.previousElementSibling.src = polishedBand;
+    return null;
+  }
   const renderer = new WebGLRenderer({canvas, context:gl, alpha:true, antialias:true});
   const camera = new OrthographicCamera(-1.13, 1.13, 1.75, -1.75, .1, 10);
   camera.position.z = 4;
@@ -323,34 +344,33 @@ window.createGoldRing = (canvas, labels) => {
   const reference = new Euler();
   const {lean, reference: projection} = band.material.uniforms;
   const pose = {pitch:0, bank:0, yaw:0, shine:0, dock:0};
-  const {reveal, dock} = controlView(canvas, pose, lean.value, () => draw(rotation, flight));
+  const {reveal, dock} = controlView(canvas, pose, lean.value, () => draw(rotation));
   let rotation = 0;
-  let flight = 0;
-  function draw(degrees, progress = 0) {
+  let tall;
+  function draw(degrees) {
     rotation = degrees;
-    flight = progress;
-    const lift = Math.sin(Math.PI * progress);
-    const tumble = progress * progress * (3 - 2 * progress);
+    if (tall !== pose.opening) resize();
     const yaw = degrees * Math.PI / 180 + pose.yaw;
     band.material.uniforms.shine.value = pose.shine;
     projection.value.makeRotationFromEuler(reference.set(restingTilt, yaw, 0, 'ZXY'));
-    band.rotation.set(restingTilt + tau * tumble + pose.pitch - .048*pose.dock + lean.value.y*(.055 - .028*pose.dock), yaw, pose.bank - .23 * lift - lean.value.x*.075, 'ZXY');
-    // Leave room above the rim when it turns upright near the viewport edge.
-    const upright = Math.abs(Math.sin(restingTilt + tau * tumble));
-    band.position.y = pose.dock*.047 - Math.max(0, upright - .30) * .85;
-    band.scale.setScalar(1 - .18 * lift * lift);
-    // Use the calibrated finish only near its capture angle, easing into
-    // reflected studio lighting as the band lifts out of the resting plane.
-    const tiltChange = Math.min(tumble, 1 - tumble) * tau + Math.abs(pose.pitch)*.55;
-    const blend = Math.min(1, tiltChange / .19);
+    band.rotation.set(restingTilt + pose.pitch - .048*pose.dock + lean.value.y*(.055 - .028*pose.dock),
+      yaw, pose.bank - lean.value.x*.075, 'ZXY');
+    band.position.y = pose.dock*.047;
+    const blend = Math.min(1, Math.abs(pose.pitch)*.55 / .19);
     band.material.uniforms.studioWeight.value = ready ? 1 - blend * blend * (3 - 2 * blend) : 0;
-    if (ready) renderer.render(scene, camera);
+    if (ready && !document.hidden) renderer.render(scene, camera);
   }
+
   function resize() {
-    // Keep detail during the initial scale-down into the small header.
-    const width = Math.min(1152, Math.max(720, Math.round(canvas.clientWidth * devicePixelRatio)));
-    renderer.setSize(width, Math.round(width * 1.549), false);
-    draw(rotation, flight);
+    // Only the tumbling introduction needs space beyond the rim.
+    tall = pose.opening;
+    canvas.classList.toggle('compact-buffer', !tall);
+    camera.top = tall ? 1.75 : .70;
+    camera.bottom = -camera.top;
+    camera.updateProjectionMatrix();
+    const width = Math.min(1024, Math.round(canvas.clientWidth * Math.min(2.5, Math.max(2, devicePixelRatio))));
+    const height = Math.round(width * camera.top / camera.right);
+    if (width && (canvas.width !== width || canvas.height !== height)) renderer.setSize(width, height, false);
   }
   draw.is3D = true;
   draw.dock = dock;
@@ -358,6 +378,6 @@ window.createGoldRing = (canvas, labels) => {
   draw.sampleDrag = sampleDrag;
   draw.coast = coast;
   resize();
-  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => { resize(); draw(rotation); }).observe(canvas);
   return draw;
 };
