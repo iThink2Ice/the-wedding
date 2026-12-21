@@ -1,4 +1,6 @@
 ---
+import Countdown from '../components/Countdown.astro';
+import Venue from '../components/Venue.astro';
 import ringRenderer from '../scripts/ring.js?raw';
 const { prototypeScript = '' } = Astro.props;
 const chapters = [
@@ -77,6 +79,23 @@ const chapters = [
     .wheel img, .wheel canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .wheel canvas.three-ring { height:325%; top:-112.5%; }
     .wheel:has(.three-ring) { z-index:1; -webkit-touch-callout:none; }
+    /* Keep the same layout width as the ring passes into fixed positioning.
+       Only the visible ring catches gestures above the invitation. */
+    .stage.floating .wheel { transform-origin:center top; scale:var(--ring-scale,1); }
+    .stage.floating :is(.hint,.marker) { opacity:var(--hint-opacity,1); }
+    .stage.floating.docked .ring-bar {
+      display:flow-root; top:10px; height:auto; padding:0 16px;
+      background:none; border:0; pointer-events:none;
+      -webkit-backdrop-filter:none; backdrop-filter:none;
+    }
+    .stage.floating.docked .wheel { width:min(67.2%,408px); margin:0 auto; pointer-events:auto; }
+    .stage.floating.docked :is(.bar-logo,.bar-end) { display:none; }
+    .stage.floating .wheel::before {
+      bottom:calc(5% - 5% * var(--hover-height,0));
+      opacity:calc(.24 - .08 * var(--hover-height,0) - .16 * var(--air,0));
+      filter:blur(calc(8px + 8px * var(--hover-height,0) + 25px * var(--air,0)));
+    }
+    .stage.floating .wheel::after { opacity:calc(.28 * var(--contact,1) * (1 - var(--hover-height,0))); }
     .wheel.carried { z-index:12; cursor:grabbing; }
     .wheel:has(.three-ring)::before {
       opacity:calc(.24 - .23 * var(--air,0));
@@ -126,6 +145,68 @@ const chapters = [
       header { padding-top:25px }
       .details { grid-template-columns:1fr } .panel { padding:25px 19px }
     }
+    /* The prototype shares one paper and type treatment across all chapters. */
+    .stationery { --heading-gap:96px; position:relative; }
+    .stationery .panel { animation:none; }
+    .stationery .panel.leaving {
+      display:block; position:absolute; inset:0 20px auto;
+      pointer-events:none; user-select:none;
+    }
+    @media (max-width:520px) and (min-height:740px) {
+      .stationery { --heading-gap:112px; }
+    }
+    .stationery .panel, .stationery #inicio {
+      text-align:center; padding:0; background:none; border:0; box-shadow:none;
+      scroll-margin-top:var(--heading-gap);
+    }
+    .stationery .panel h2 {
+      margin:0 auto; width:fit-content; text-wrap:balance;
+      font:italic 400 clamp(44px,7vw,62px)/1.08 "Cormorant Garamond",Georgia,serif;
+      scroll-margin-top:var(--heading-gap);
+    }
+    .stationery h2:focus-visible {
+      outline:none; text-decoration:underline 1px var(--gold-light); text-underline-offset:.12em;
+    }
+    .stationery .panel .lead { max-width:32ch; margin:15px auto; text-wrap:balance; }
+    .content-wrap.stationery { min-height:max(0px,100svh - 560px); padding-bottom:0; }
+    .content-wrap.stationery:has(#inicio:not([hidden])) { min-height:0; }
+    .stationery #inicio { margin:0; padding-top:clamp(12px,3svh,32px); }
+    .stationery #inicio .lead { margin-bottom:0; }
+    footer.stationery { padding-top:1px; }
+    .stationery .rule {
+      width:150px; margin:24px auto; position:relative;
+      background:linear-gradient(to right,transparent,var(--gold-light) 40% 43%,transparent 43% 57%,var(--gold-light) 57% 60%,transparent);
+    }
+    .stationery .rule::after {
+      content:""; position:absolute; inset:-3px auto auto calc(50% - 3.5px);
+      width:7px; height:7px; background:var(--gold); transform:rotate(45deg);
+    }
+    .stationery .countdown { max-width:430px; margin:0 auto 48px; gap:0; }
+    .stationery .countdown div { flex:1; }
+    .stationery .countdown strong { font-size:clamp(34px,7vw,46px); }
+    .stationery .countdown small { font-size:clamp(9px,2.4vw,11px); letter-spacing:.1em; color:#70522c; }
+    .story-crest { display:block; width:clamp(170px,28svh,250px); height:auto; margin:36px auto; }
+    .stationery #historia .lead { font-size:clamp(22px,4vw,28px); max-width:26ch; }
+    .stationery #rsvp h2 { max-width:16ch; }
+    .stationery #demo { max-width:42ch; font:14px/1.6 "DM Sans",sans-serif; }
+    .stationery form { margin-top:32px; gap:22px; text-align:left; }
+    .stationery label { color:#70522c; font-size:11px; letter-spacing:.13em; }
+    .stationery :is(input,textarea,select) {
+      background:transparent; color:var(--ink); border:0; border-radius:0;
+      border-bottom:1px solid var(--gold); min-height:44px; padding:6px 2px;
+      font:italic 500 23px/1.2 "Cormorant Garamond",Georgia,serif;
+    }
+    .stationery textarea { min-height:68px; resize:vertical; }
+    .stationery :is(input,textarea,select):focus {
+      border-color:var(--ink); box-shadow:0 1px var(--ink);
+    }
+    .stationery #demo-button {
+      justify-self:center; color:#795621; border:0; text-transform:none;
+      letter-spacing:normal; padding:10px; min-height:46px; font-size:15px;
+      text-decoration:underline 1px var(--gold); text-underline-offset:6px;
+    }
+    .stationery #demo-button:hover { color:var(--ink); text-decoration-color:currentColor; }
+    .stationery output { text-align:center; text-wrap:balance; }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important } }
 </style>
 </head>
@@ -154,52 +235,54 @@ const chapters = [
       <div class="marker" aria-hidden="true"></div>
       <p class="hint" id="gesture">Rodem a aliança para explorar <span class="keyboard-hint">· Teclas ← →</span></p>
     </div>
-    <div class="content-wrap">
-      <section class="panel" id="inicio" tabindex="-1">
+    <div class:list={["content-wrap", { stationery: prototypeScript }]}>
+      <section class="panel" id="inicio" tabindex={prototypeScript ? undefined : -1}>
         <h2 tabindex="-1">Reservem a data</h2>
         <p class="lead">Estamos muito felizes por partilhar este dia convosco.</p>
-        <div class="rule"></div>
-        <div class="countdown" id="countdown" role="timer" aria-label="Contagem decrescente">
-          {['Dias', 'Horas', 'Minutos', 'Segundos'].map(unit => <div><strong>—</strong><small>{unit}</small></div>)}
-        </div>
+        {!prototypeScript && <Countdown />}
       </section>
 
-      <section class="panel" id="historia" tabindex="-1">
+      <section class="panel" id="historia" tabindex={prototypeScript ? undefined : -1}>
         <h2 tabindex="-1">A nossa história</h2>
+        {prototypeScript && <img class="story-crest" src="./images/crest.webp" alt="" width="391" height="328">}
         <p class="lead">Em breve, partilharemos aqui um pouco da nossa história.</p>
       </section>
 
-      <section class="panel" id="cerimonia" tabindex="-1">
-        <h2 tabindex="-1">A cerimónia</h2>
-        <img class="venue-art" src="./images/santa-clara.webp" width="1280" height="854" alt="Aguarela da Igreja e Mosteiro de Santa Clara, com a rosácea na fachada de pedra." loading="lazy" decoding="async">
-        <div class="details">
-          <div class="detail"><b><time datetime="2027-06-26">26-06-2027</time></b><span>Sábado</span></div>
-          <div class="detail"><b><time id="ceremony-start" datetime="2027-06-26T14:00:00+01:00">14h00</time></b></div>
-          <div class="detail detail-wide">
-            <b>Igreja e Mosteiro de Santa Clara</b>
-            <address><span>Lg. Doutor Acácio Barbosa, 4480-952 Vila do Conde</span></address>
-            <a class="button" href="https://maps.app.goo.gl/HkHi1iNzEnEyVmeA9">Ver a cerimónia no Google Maps</a>
+      {prototypeScript ? <Venue /> : (
+        <section class="panel" id="cerimonia" tabindex="-1">
+          <h2 tabindex="-1">A cerimónia</h2>
+          <img class="venue-art" src="./images/santa-clara.webp" width="1280" height="854" alt="Aguarela da Igreja e Mosteiro de Santa Clara, com a rosácea na fachada de pedra." loading="lazy" decoding="async">
+          <div class="details">
+            <div class="detail"><b><time datetime="2027-06-26">26-06-2027</time></b><span>Sábado</span></div>
+            <div class="detail"><b><time id="ceremony-start" datetime="2027-06-26T14:00:00+01:00">14h00</time></b></div>
+            <div class="detail detail-wide">
+              <b>Igreja e Mosteiro de Santa Clara</b>
+              <address><span>Lg. Doutor Acácio Barbosa, 4480-952 Vila do Conde</span></address>
+              <a class="button" href="https://maps.app.goo.gl/HkHi1iNzEnEyVmeA9">Ver a cerimónia no Google Maps</a>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section class="panel" id="copo-de-agua" tabindex="-1">
-        <h2 tabindex="-1">Copo de água</h2>
-        <img class="venue-art" src="./images/bosque-eventos.webp" width="1280" height="853" alt="Aguarela do pavilhão envidraçado do Bosque Eventos, rodeado de árvores." loading="lazy" decoding="async">
-        <div class="details">
-          <div class="detail"><b><time datetime="2027-06-26">26-06-2027</time></b><span>Sábado</span></div>
-          <div class="detail"><b>Hora a confirmar</b></div>
-          <div class="detail detail-wide">
-            <b>Bosque Eventos</b>
-            <address><span>R. da Estrada Velha 966, 4485-487 Mindelo</span></address>
-            <a class="button" href="https://maps.app.goo.gl/58vqucmsdrpp5sLY7">Ver o Copo de água no Google Maps</a>
+      {prototypeScript ? <Venue reception /> : (
+        <section class="panel" id="copo-de-agua" tabindex="-1">
+          <h2 tabindex="-1">Copo de água</h2>
+          <img class="venue-art" src="./images/bosque-eventos.webp" width="1280" height="853" alt="Aguarela do pavilhão envidraçado do Bosque Eventos, rodeado de árvores." loading="lazy" decoding="async">
+          <div class="details">
+            <div class="detail"><b><time datetime="2027-06-26">26-06-2027</time></b><span>Sábado</span></div>
+            <div class="detail"><b>Hora a confirmar</b></div>
+            <div class="detail detail-wide">
+              <b>Bosque Eventos</b>
+              <address><span>R. da Estrada Velha 966, 4485-487 Mindelo</span></address>
+              <a class="button" href="https://maps.app.goo.gl/58vqucmsdrpp5sLY7">Ver o Copo de água no Google Maps</a>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section class="panel" id="rsvp" tabindex="-1">
+      <section class="panel" id="rsvp" tabindex={prototypeScript ? undefined : -1}>
         <h2 tabindex="-1">Vão poder estar connosco?</h2>
-        <p class="lead" id="demo">RSVP em demonstração. Os dados introduzidos ficam apenas no formulário e não são enviados nem guardados pelo site.</p>
+        <p class="lead" id="demo">{prototypeScript ? 'Demonstração de RSVP. As respostas não são enviadas nem guardadas.' : 'RSVP em demonstração. Os dados introduzidos ficam apenas no formulário e não são enviados nem guardados pelo site.'}</p>
         <form aria-describedby="demo">
           <label>Nome <input required></label>
           <label>Vais estar presente?
@@ -217,7 +300,8 @@ const chapters = [
       </section>
     </div>
   </main>
-  <footer>
+  <footer class:list={[{ stationery: prototypeScript }]}>
+    {prototypeScript && <Countdown />}
     {prototypeScript && <p><a href="./index.html">Ver a aliança original</a></p>}
     <img class="crest" src="./images/crest.webp" width="391" height="328" alt="" loading="lazy">
     Com amor, Beatriz &amp; Daniel <span aria-hidden="true">♡</span>
@@ -279,7 +363,7 @@ function stopToss() {
 function toss(duration) {
   // Roll the actual engraved material through one revolution, independently
   // of the selected chapter. A small bank gives the flight its upward arc.
-  if (!drawRing.is3D) tiltAnimation = ringVisual.animate([
+  tiltAnimation = ringVisual.animate([
     {transform:'none', offset:0},
     {transform:'translateY(-9%) rotate(-12deg) scaleY(.88)', offset:.27},
     {transform:'translateY(-4%) rotate(5deg) scaleY(1.05)', offset:.65},
@@ -290,13 +374,29 @@ function toss(duration) {
   function turn(now) {
     const t = Math.min(1, (now - start) / duration);
     tossAngle = t === 1 ? 0 : 360 * (1 - (1 - t) ** 2);
-    drawRing(displayedAngle + tossAngle, t);
+    drawRing(displayedAngle + tossAngle);
     if (t < 1) tossFrame = requestAnimationFrame(turn);
   }
   tossFrame = requestAnimationFrame(turn);
 }
+const floatingRing = typeof window.createGoldRing === 'function';
+stage.classList.toggle('floating', floatingRing);
 function updateDock() {
-  const docked = stage.getBoundingClientRect().top <= 0;
+  const top = stage.getBoundingClientRect().top;
+  if (floatingRing) {
+    // The full-size ring starts 8px + 18px below the stage edge.
+    const gap = top + 26 - 10;
+    const compact = Math.min(148, Math.max(114, innerWidth * .32));
+    const progress = Math.max(0, Math.min(1, 1 - gap / 200));
+    const eased = progress * progress * (3 - 2 * progress);
+    const scale = 1 - eased * (1 - compact / wheel.offsetWidth);
+    stage.classList.toggle('docked', gap <= 0);
+    wheel.style.setProperty('--ring-scale', scale);
+    stage.style.setProperty('--hint-opacity', 1 - eased);
+    drawRing.dock?.(eased);
+    return;
+  }
+  const docked = top <= 0;
   if (stage.classList.contains('docked') === docked) return;
   const before = wheel.getBoundingClientRect();
   dockAnimation?.cancel();
@@ -363,6 +463,52 @@ document.querySelector('.back-top').addEventListener('click', event => {
   focusTop();
 });
 
+// Retire the temporary masks so the finished watercolour uses only its soft edge.
+document.querySelector('.stationery')?.addEventListener('animationend', event => {
+  if (event.target.matches('.wash')) event.target.closest('.panel').classList.remove('entering');
+});
+
+let outgoing;
+let entrances = [];
+function transitionTo(next) {
+  const previous = sections.find(panel => !panel.hidden);
+  if (previous === next) return;
+  const skipExit = entrances.some(animation => animation.playState === 'running');
+  outgoing?.cancel();
+  for (const animation of entrances) animation.cancel();
+  entrances = [];
+  for (const panel of sections) {
+    panel.classList.remove('leaving', 'entering');
+    panel.inert = false;
+  }
+  if (reducedMotion.matches || !previous || !next.animate) return;
+
+  // The outgoing chapter stays visible briefly, outside the layout and
+  // hidden from assistive technology while the new heading receives focus.
+  const distance = Math.abs(previous.getBoundingClientRect().top - 100);
+  if (!skipExit) {
+    previous.inert = true;
+    previous.classList.add('leaving');
+    outgoing = previous.animate([{opacity:1}, {opacity:0}], {duration:185, easing:'ease-out'});
+    outgoing.onfinish = () => {
+      previous.classList.remove('leaving');
+      previous.inert = false;
+    };
+  }
+
+  const delay = 165 + Math.min(280, distance * .62);
+  next.style.setProperty('--wash-delay', (delay + 110) + 'ms');
+  if (next.classList.contains('venue')) next.classList.add('entering');
+  const times = { H2:0, H3:570, ADDRESS:655, A:735 };
+  for (const [i, child] of Array.from(next.children).entries()) {
+    if (child.classList.contains('wash')) continue;
+    const offset = child.classList.contains('when') ? 360 : times[child.tagName] ?? i * 95;
+    const motion = child.tagName === 'H2' ? 'none' : 'translateY(7px)';
+    entrances.push(child.animate([{opacity:0, transform:motion}, {opacity:1, transform:'none'}],
+      {duration:420, delay:delay + offset, fill:'backwards', easing:'cubic-bezier(.22,.65,.3,1)'}));
+  }
+}
+
 function settle(writeHistory) {
   const turns = Math.round(angle / step);
   const count = sections.length;
@@ -371,6 +517,7 @@ function settle(writeHistory) {
   angle = turns * step;
   if (writeHistory) animateTo(angle);
   else { cancelAnimationFrame(frame); paint(); }
+  if (floatingRing && changed) transitionTo(sections[index]);
   sections.forEach((panel, i) => { panel.hidden = i !== index; });
   wheel.setAttribute('aria-valuenow', index + 1);
   wheel.setAttribute('aria-valuetext', labels[index]);
@@ -441,6 +588,13 @@ wheel.addEventListener('pointermove', event => {
 
 function finish(event) {
   if (!drag || event.pointerId !== drag.id) return;
+  if (floatingRing && !drag.mode && event.type === 'pointerup' && stage.classList.contains('docked')) {
+    drag = null;
+    angle = -(Number(wheel.getAttribute('aria-valuenow')) - 1) * step;
+    animateTo(angle);
+    focusTop();
+    return;
+  }
   if (event.type !== 'pointerup') angle = drag.startAngle;
   const glide = event.type === 'pointerup' && !reducedMotion.matches
     && drawRing.coast?.(drag, angle, event.timeStamp, step);
@@ -455,6 +609,11 @@ function finish(event) {
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) wheel.addEventListener(type, finish);
 
 document.addEventListener('keydown', event => {
+  if (floatingRing && event.target === wheel && event.key === 'Enter' && stage.classList.contains('docked')) {
+    event.preventDefault();
+    focusTop();
+    return;
+  }
   if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.target.isContentEditable || event.target.closest('input, textarea, select, button, video, audio')) return;
   const direction = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1 }[event.key];

@@ -174,6 +174,51 @@ function controlView(canvas, pose, lean, render) {
   const target = new Vector2();
   let opening = firstArrival() ? arrival(wheel, pose) : null;
   let start, previous, frame;
+  let dockTarget = 0, speed = 0;
+  let idleTimer, glintStart;
+
+  // One reminder per pause. The renderer sleeps between gestures.
+  function deferGlint() {
+    clearTimeout(idleTimer);
+    if (reduced.matches || document.hidden) return;
+    idleTimer = setTimeout(() => {
+      if (opening || wheel.matches(':active') || document.hidden) return;
+      glintStart = performance.now();
+      schedule();
+    }, 5600);
+  }
+  for (const type of ['scroll', 'pointerdown', 'pointerup', 'keydown', 'visibilitychange']) {
+    document.addEventListener(type, deferGlint, {passive:true});
+  }
+  deferGlint();
+
+  function dock(progress) {
+    if (dockTarget === progress) return;
+    dockTarget = progress;
+    if (!opening) schedule();
+  }
+
+  function float(dt) {
+    // Damped spring on perspective and height only. The hit area remains
+    // locked to the scroll position even on a quick change of direction.
+    let remaining = Math.min(64, dt) / 1000;
+    while (remaining > 0) {
+      const step = Math.min(remaining, 1/120);
+      speed += (400*(dockTarget - pose.dock) - 30*speed)*step;
+      pose.dock += speed*step;
+      remaining -= step;
+    }
+    if (reduced.matches || (Math.abs(dockTarget - pose.dock) < .001 && Math.abs(speed) < .02)) {
+      pose.dock = dockTarget;
+      speed = 0;
+    }
+    wheel.style.setProperty('--hover-height', Math.max(0, pose.dock));
+    if (glintStart != null) {
+      const t = (performance.now() - glintStart)/950;
+      if (t >= 1 || reduced.matches) glintStart = null;
+      pose.shine = glintStart == null ? 0 : t;
+    }
+  }
 
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
@@ -186,11 +231,12 @@ function controlView(canvas, pose, lean, render) {
       start ??= now;
       if (!opening.frame((now - start)/1000)) interrupt();
     } else {
+      float(dt);
       lean.lerp(target, 1 - Math.exp(-Math.min(dt, 50) / 110));
       if (lean.distanceTo(target) < .002) lean.copy(target);
     }
     render();
-    if (opening || !lean.equals(target)) schedule();
+    if (opening || !lean.equals(target) || pose.dock !== dockTarget || glintStart != null) schedule();
     else previous = undefined;
   }
   function interrupt() {
@@ -204,6 +250,8 @@ function controlView(canvas, pose, lean, render) {
   }
   reduced.addEventListener('change', () => {
     interrupt();
+    deferGlint();
+    float(0);
     lean.set(0, 0);
     target.set(0, 0);
     render();
@@ -233,7 +281,7 @@ function controlView(canvas, pose, lean, render) {
     const y = (beta - baseline.beta)/20;
     aim(x*Math.cos(a) + y*Math.sin(a), y*Math.cos(a) - x*Math.sin(a));
   });
-  return () => { if (opening) schedule(); else render(); };
+  return {dock, reveal() { if (opening) schedule(); else render(); }};
 }
 
 // Estimate release speed over a short trailing window, in degrees per ms.
@@ -274,8 +322,8 @@ window.createGoldRing = (canvas, labels) => {
   canvas.classList.add('three-ring');
   const reference = new Euler();
   const {lean, reference: projection} = band.material.uniforms;
-  const pose = {pitch:0, bank:0, yaw:0, shine:0};
-  const reveal = controlView(canvas, pose, lean.value, () => draw(rotation, flight));
+  const pose = {pitch:0, bank:0, yaw:0, shine:0, dock:0};
+  const {reveal, dock} = controlView(canvas, pose, lean.value, () => draw(rotation, flight));
   let rotation = 0;
   let flight = 0;
   function draw(degrees, progress = 0) {
@@ -286,10 +334,10 @@ window.createGoldRing = (canvas, labels) => {
     const yaw = degrees * Math.PI / 180 + pose.yaw;
     band.material.uniforms.shine.value = pose.shine;
     projection.value.makeRotationFromEuler(reference.set(restingTilt, yaw, 0, 'ZXY'));
-    band.rotation.set(restingTilt + tau * tumble + pose.pitch + lean.value.y*.055, yaw, pose.bank - .23 * lift - lean.value.x*.075, 'ZXY');
+    band.rotation.set(restingTilt + tau * tumble + pose.pitch - .048*pose.dock + lean.value.y*(.055 - .028*pose.dock), yaw, pose.bank - .23 * lift - lean.value.x*.075, 'ZXY');
     // Leave room above the rim when it turns upright near the viewport edge.
     const upright = Math.abs(Math.sin(restingTilt + tau * tumble));
-    band.position.y = -Math.max(0, upright - .30) * .85;
+    band.position.y = pose.dock*.047 - Math.max(0, upright - .30) * .85;
     band.scale.setScalar(1 - .18 * lift * lift);
     // Use the calibrated finish only near its capture angle, easing into
     // reflected studio lighting as the band lifts out of the resting plane.
@@ -305,6 +353,7 @@ window.createGoldRing = (canvas, labels) => {
     draw(rotation, flight);
   }
   draw.is3D = true;
+  draw.dock = dock;
   draw.movable = movable;
   draw.sampleDrag = sampleDrag;
   draw.coast = coast;
