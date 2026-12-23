@@ -31,6 +31,20 @@ const chapters = [
     * { box-sizing:border-box }
     html { scroll-behavior:smooth }
     body { margin:0; color:var(--ink); background:radial-gradient(ellipse at 50% 20%, #fbf7ef, var(--paper) 72%); font-family:"DM Sans",sans-serif; }
+    @media screen and (min-width:1000px) {
+      /* Keep each sprig at its size when the desktop margins first appear. */
+      body::before, body::after {
+        content:"";
+        position:fixed;
+        pointer-events:none;
+        width:min(33svh, 100px);
+        aspect-ratio:1 / 3;
+        background:url("./images/floral-margins.webp") no-repeat left center / 200% 100%;
+        opacity:.78;
+      }
+      body::before { top:-9px; left:1.5vw; }
+      body::after { bottom:-9px; right:1.5vw; background-position:right center; }
+    }
     button,input,select,textarea { font:inherit }
     header, footer { position:relative; isolation:isolate; }
     header::before, footer::before {
@@ -181,10 +195,6 @@ const chapters = [
       content:""; position:absolute; inset:-3px auto auto calc(50% - 3.5px);
       width:7px; height:7px; background:var(--gold); transform:rotate(45deg);
     }
-    .stationery .countdown { max-width:430px; margin:0 auto 48px; gap:0; }
-    .stationery .countdown div { flex:1; }
-    .stationery .countdown strong { font-size:clamp(34px,7vw,46px); }
-    .stationery .countdown small { font-size:clamp(9px,2.4vw,11px); letter-spacing:.1em; color:#70522c; }
     .stationery #rsvp h2 { max-width:16ch; }
     .stationery #demo { max-width:42ch; font:14px/1.6 "DM Sans",sans-serif; }
     .stationery form { margin-top:32px; gap:22px; text-align:left; }
@@ -207,13 +217,11 @@ const chapters = [
     .stationery output { text-align:center; text-wrap:balance; }
     .chapter-links { display:flex; justify-content:space-between; max-width:430px; margin:0 auto 18px; gap:12px; }
     .chapter-links a { display:inline-flex; align-items:center; gap:6px; min-height:46px; padding:4px; color:#795621; font:15px/1.35 "DM Sans",sans-serif; text-decoration-color:var(--gold); }
-    footer.stationery .countdown { margin-bottom:22px; }
+    footer.stationery .countdown { margin:0 auto 22px; }
     .stationery :is(input,textarea,select,a,button) { scroll-margin-block:104px 24px; }
     @media (max-width:600px) {
       .stage { --wheel-width:min(60%,320px); }
       .stage.floating .hint { font-size:12px; text-transform:none; letter-spacing:.03em; }
-      .stationery .countdown small { font-size:11px; letter-spacing:.04em; }
-      .stationery .countdown div { min-width:0; }
       .stationery #rsvp label { font-size:12px; }
       .stationery .panel h2 { overflow-wrap:anywhere; }
     }
