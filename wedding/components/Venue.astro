@@ -69,24 +69,19 @@ const map = reception ? 'https://maps.app.goo.gl/58vqucmsdrpp5sLY7' : 'https://m
     height:auto;
     mask-image:radial-gradient(ellipse 60% 64%,#000 55%,transparent 83%);
   }
-  /* Several overlapping washes bloom from different parts of the painting.
-     Leave the artwork itself still and remove the extra masks at rest. */
-  @supports (mask-image:radial-gradient(black,transparent)) {
-    @media (prefers-reduced-motion:no-preference) {
-      .entering .wash {
-        --pool:radial-gradient(ellipse closest-side,#000 38%,transparent 100%);
-        mask-image:var(--pool),var(--pool),var(--pool),var(--pool);
-        mask-position:36% 47%,67% 56%,51% 27%,43% 77%;
-        mask-repeat:no-repeat;
-        animation:absorb var(--wash-duration,1100ms) var(--wash-delay,240ms) cubic-bezier(.36,.25,.32,1) both;
-      }
+  /* A single wash spreads out from the building, without moving the artwork. */
+  @media (prefers-reduced-motion:no-preference) {
+    .entering .wash {
+      mask-image:radial-gradient(ellipse closest-side,#000 52%,transparent 100%);
+      mask-position:center;
+      mask-repeat:no-repeat;
+      animation:absorb 840ms var(--wash-delay,100ms) cubic-bezier(.28,.08,.28,1) both;
     }
   }
   @keyframes absorb {
-    from { mask-size:0% 0%,0% 0%,0% 0%,0% 0%; opacity:0; }
-    35% { mask-size:57% 62%,40% 42%,32% 28%,20% 30%; opacity:.82; }
-    72% { mask-size:102% 123%,115% 98%,92% 102%,80% 90%; opacity:1; }
-    to { mask-size:230% 260%,235% 245%,190% 210%,220% 190%; opacity:1; }
+    from { opacity:0; mask-size:42% 34%; }
+    55% { opacity:.9; mask-size:128% 145%; }
+    to { opacity:1; mask-size:280% 280%; }
   }
   @media (max-width:520px) and (min-height:740px) {
     .wash { margin:28px 0; }

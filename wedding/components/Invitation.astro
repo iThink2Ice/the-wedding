@@ -66,7 +66,7 @@ const chapters = [
     header .crest { width:clamp(144px,21svh,204px); }
     header p { margin:0; font-size:12px; color:var(--muted); letter-spacing:.18em; }
     header .welcome { font:italic 19px/1.4 "Cormorant Garamond",Georgia,serif; letter-spacing:normal; margin:12px auto 0; max-width:35ch; }
-    .stage { --wheel-width:min(67.2%,408px); text-align:center; padding:8px 16px 4px; }
+    .stage { --wheel-width:min(67.2%,347px); text-align:center; padding:8px 16px 4px; }
     .wheel { width:var(--wheel-width); aspect-ratio:1817/866; margin:18px auto 0; position:relative; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
     :root { --ring-bar-height:76px; }
     .ring-bar { display:flow-root; }
@@ -104,12 +104,11 @@ const chapters = [
     html:has(.stage.floating) { overflow-anchor:none; }
     .stage.floating { padding-bottom:16px; }
     .stage.floating .ring-guide {
-      display:grid;
+      display:flow-root;
       margin-top:var(--band-adjustment,0px);
-      grid-template-rows:var(--guide-row,1fr);
+      margin-bottom:var(--guide-adjustment,0px);
       opacity:var(--guide-opacity,1);
     }
-    .stage.floating .ring-guide > div { overflow:hidden; }
     .stage.floating .hint { margin-bottom:4px; }
     .stage.floating.docked .ring-bar {
       display:flow-root; top:10px; height:auto; padding:0 16px;
@@ -149,7 +148,7 @@ const chapters = [
     .detail .button { margin-top:12px; }
     .detail-wide { grid-column:1/-1; }
     @keyframes rise { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:translateY(0) } }
-    .panel h2 { text-align:center; font-size:clamp(34px,6vw,47px); margin:8px 0 15px; }
+    .panel h2 { text-align:center; font-size:clamp(34px,6vw,40px); margin:8px 0 15px; }
     .panel .lead { max-width:520px; margin:0 auto 22px; text-align:center; color:var(--muted); font-family:"Cormorant Garamond",Georgia,serif; font-size:21px; line-height:1.4; }
     .gift { text-align:center; margin:24px auto 0; }
     .gift .eyebrow { margin:0 0 8px; }
@@ -162,6 +161,11 @@ const chapters = [
       min-height:44px; font-size:14px; text-decoration:underline; text-underline-offset:4px;
     }
     .rule { width:42px; height:1px; background:var(--gold-light); margin:20px auto; }
+    /* Keep the scroll target still while the classic invitation fades in. */
+    .panel:has(.venue-art) { animation:venue-fade .32s ease-out both; }
+    .venue-art { animation:venue-fade .65s .08s ease-out backwards; }
+    .venue-art + .details { animation:venue-fade .45s .2s ease-out backwards; }
+    @keyframes venue-fade { from { opacity:0; } to { opacity:1; } }
     .venue-art { display:block; width:100%; height:auto; margin:0 auto; }
     .details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:25px; }
     .detail { background:var(--paper); padding:17px; text-align:center; }
@@ -195,7 +199,7 @@ const chapters = [
     }
     .stationery .panel h2 {
       margin:0 auto; width:fit-content; text-wrap:balance;
-      font:italic 400 clamp(44px,7vw,62px)/1.08 "Cormorant Garamond",Georgia,serif;
+      font:italic 400 clamp(44px,7vw,53px)/1.08 "Cormorant Garamond",Georgia,serif;
       scroll-margin-top:var(--heading-gap);
     }
     .stationery h2:focus-visible {
@@ -207,6 +211,11 @@ const chapters = [
     .stationery #inicio { margin:0; }
     .stationery #inicio .lead { margin-bottom:0; }
     footer.stationery { padding-top:1px; }
+    /* On short chapters, move the space reclaimed above the title to the
+       footer so the end of the document stays at the same scroll position. */
+    main:has(:is(#inicio, #mais-informacoes):not([hidden])) + footer.stationery {
+      padding-bottom:calc(38px - var(--band-adjustment,0px) - var(--guide-adjustment,0px));
+    }
     .stationery .rule {
       width:150px; margin:24px auto; position:relative;
       background:linear-gradient(to right,transparent,var(--gold-light) 40% 43%,transparent 43% 57%,var(--gold-light) 57% 60%,transparent);
@@ -468,13 +477,18 @@ function toss(duration) {
 }
 const floatingRing = typeof window.createGoldRing === 'function';
 const mobileRing = matchMedia('(max-width:600px)');
+const ringGuide = stage.querySelector('.ring-guide');
 stage.classList.toggle('floating', floatingRing);
 const dockLag = () => mobileRing.matches && !reducedMotion.matches ? 32 : 0;
 // Stage padding + wheel margin, minus the fixed ring's 10px top inset.
 const dockGap = () => stage.getBoundingClientRect().top + 8 + 18 - 10;
 function updateDock() {
   if (floatingRing) {
-    const gap = dockGap();
+    // Ignore elastic overscroll beyond either end of the page on mobile.
+    const root = document.documentElement;
+    const limit = Math.max(0, root.scrollHeight - root.clientHeight);
+    const boundedScroll = Math.min(limit, Math.max(0, window.scrollY));
+    const gap = dockGap() + (window.scrollY - boundedScroll);
     const mobile = mobileRing.matches;
     const compact = mobile ? Math.min(132, Math.max(112, innerWidth * .32))
       : Math.min(154, Math.max(140, innerWidth * .38));
@@ -489,12 +503,13 @@ function updateDock() {
     // Scaling leaves the layout box intact. Reclaim its unused height, allowing
     // for the extra travel on phones even after the fixed bar takes over.
     const adjustment = offset - wheel.offsetHeight * (1 - scale);
+    const guideAdjustment = -ringGuide.getBoundingClientRect().height * Math.min(1, 1.5 * eased);
     stage.classList.toggle('docked', gap <= -lag);
     wheel.style.top = offset && gap > -lag ? offset + 'px' : '';
     wheel.style.setProperty('--ring-scale', scale);
-    stage.style.setProperty('--band-adjustment', adjustment + 'px');
+    document.body.style.setProperty('--band-adjustment', adjustment + 'px');
+    document.body.style.setProperty('--guide-adjustment', guideAdjustment + 'px');
     stage.style.setProperty('--guide-opacity', Math.max(0, 1 - 4 * eased));
-    stage.style.setProperty('--guide-row', Math.max(0, 1 - 1.5 * eased) + 'fr');
     drawRing.dock?.(eased);
     return;
   }
@@ -643,34 +658,29 @@ function showSection(index) {
   sections.forEach((panel, i) => { panel.hidden = i !== index; });
 }
 
-function revealSection(next, travel) {
-  // Bring the title in as the swipe guide fades.
+function revealSection(next, travel, betweenVenues) {
   const titleAt = travel * .4;
-  const washAt = titleAt + 205;
-  const washDuration = 1100;
-  const detailsAt = washAt + washDuration * .65;
-  const venue = next.classList.contains('venue');
-  if (venue) {
-    next.style.setProperty('--wash-delay', washAt + 'ms');
-    next.style.setProperty('--wash-duration', washDuration + 'ms');
-    next.classList.add('entering');
-  }
-
-  function appear(element, delay, rise = 7) {
+  function appear(element, delay, rise = 0, duration = 410) {
     const from = {opacity:0, translate:'0 ' + rise + 'px'};
     entrances.push(element.animate([from, {opacity:1, translate:'0 0'}], {
-      delay, duration:410, fill:'backwards', easing:'cubic-bezier(.22,.68,.32,1)'
+      delay, duration, fill:'backwards', easing:'cubic-bezier(.22,.68,.32,1)'
     }));
   }
-  // The title is the scroll anchor, so only change its opacity.
-  appear(next.querySelector('h2'), titleAt, 0);
-  if (venue) {
-    const details = next.querySelectorAll('.when, h3, address, a');
-    details.forEach((element, i) => appear(element, detailsAt + i * 95));
+
+  appear(next.querySelector('h2'), titleAt);
+  if (next.classList.contains('venue')) {
+    // Let guests read the time immediately while the painting fills in.
+    appear(next.querySelector('.when'), titleAt + 65, 3);
+    next.style.setProperty('--wash-delay', (titleAt + 100) + 'ms');
+    next.classList.add('entering');
+    for (const element of next.querySelectorAll('h3, address, a')) {
+      appear(element, titleAt + 310, 5, 460);
+    }
+    if (!betweenVenues) appear(footer, titleAt + 410);
   } else {
-    Array.from(next.children).slice(1).forEach((element, i) => appear(element, titleAt + 120 + i * 105));
+    Array.from(next.children).slice(1).forEach((element, i) => appear(element, titleAt + 120 + i * 105, 7));
+    appear(footer, titleAt + 320);
   }
-  appear(footer, venue ? detailsAt + 310 : titleAt + 320, 0);
 }
 
 function transitionTo(index, turnDuration, initial) {
@@ -684,19 +694,20 @@ function transitionTo(index, turnDuration, initial) {
   stopScroll();
   exit?.cancel();
   exit = null;
-  const interrupted = entrances.some(animation => animation.playState === 'running');
-  for (const animation of entrances) animation.cancel();
-  entrances = [];
-  previous?.classList.remove('entering');
+  const betweenVenues = previous?.classList.contains('venue') && next.classList.contains('venue');
   if (previous) previous.inert = false;
 
   function open(pendingTurn = 0) {
+    // Hide the outgoing section before cancelling its unfinished animations.
+    // Otherwise a quick turn briefly reveals every still-fading detail.
     showSection(index);
+    for (const animation of entrances) animation.cancel();
+    entrances = [];
+    previous?.classList.remove('entering');
     const travel = focusSection(index, pendingTurn);
-    if (!reducedMotion.matches && next.animate) revealSection(next, travel);
+    if (!reducedMotion.matches && next.animate) revealSection(next, travel, betweenVenues);
   }
-  if (initial || !previous || interrupted || reducedMotion.matches || !previous.animate) {
-    // Skipping the fade also skips the time it normally gives the ring to turn.
+  if (initial || !previous || reducedMotion.matches || !previous.animate) {
     open(turnDuration);
     return;
   }
@@ -705,20 +716,21 @@ function transitionTo(index, turnDuration, initial) {
     return;
   }
 
-  // At 70% of a cubic ease-out the ring has covered 97% of its turn.
-  // A momentum flick has already landed and can start the fade at once.
-  const timing = {delay:turnDuration * .7, duration:215, easing:'ease-in', fill:'forwards'};
+  // Overlap the fade with the turn and keep the shared countdown in place.
+  const timing = betweenVenues
+    ? {delay:turnDuration * .3, duration:180, easing:'ease-in-out', fill:'forwards'}
+    : {delay:turnDuration * .7, duration:215, easing:'ease-in', fill:'forwards'};
   previous.inert = true;
   const fade = previous.animate([{opacity:1}, {opacity:0}], timing);
-  const footerFade = footer.animate([{opacity:1}, {opacity:0}], timing);
+  const footerFade = betweenVenues ? null : footer.animate([{opacity:1}, {opacity:0}], timing);
   exit = fade;
-  fade.oncancel = () => footerFade.cancel();
+  fade.oncancel = () => footerFade?.cancel();
   fade.onfinish = () => {
     if (exit !== fade) return;
     exit = null;
     previous.inert = false;
     fade.cancel();
-    footerFade.cancel();
+    footerFade?.cancel();
     open();
   };
 }
