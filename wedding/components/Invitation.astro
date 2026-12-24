@@ -153,6 +153,17 @@ const chapters = [
     .panel .lead { max-width:520px; margin:0 auto 22px; text-align:center; color:var(--muted); font-family:"Cormorant Garamond",Georgia,serif; font-size:21px; line-height:1.4; }
     .gift { text-align:center; margin:24px auto 0; }
     .gift .eyebrow { margin:0 0 8px; }
+    .contact-list { margin:0 auto; max-width:21rem; }
+    .contact-list > div {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      column-gap:12px; min-height:46px; border-bottom:1px solid var(--gold-light);
+    }
+    .contact-list dt { font:italic 24px "Cormorant Garamond",Georgia,serif; }
+    .contact-list dd { margin:0; font-size:clamp(13px,3.8vw,16px); color:var(--muted); }
+    .contact-list a {
+      display:inline-flex; align-items:center; min-height:44px; color:#795621;
+      font-variant-numeric:tabular-nums; text-decoration-color:var(--gold); text-underline-offset:4px;
+    }
     .gift-number {
       display:block; font-size:clamp(13px,3.8vw,18px); font-variant-numeric:tabular-nums;
       word-spacing:.12em; user-select:all; -webkit-user-select:all; text-wrap:balance;
@@ -353,6 +364,14 @@ const chapters = [
 
       <section class="panel" id="mais-informacoes" hidden={!!ringScript} tabindex={ringScript ? undefined : -1}>
         <h2 tabindex="-1">Mais Informações</h2>
+        <div class="gift">
+          <p class="eyebrow" id="contacts-label">Contactos</p>
+          <dl class="contact-list" aria-labelledby="contacts-label" aria-live="polite">
+            <div><dt>Daniel</dt><dd id="phone-daniel"></dd></div>
+            <div><dt>Beatriz</dt><dd id="phone-beatriz"></dd></div>
+          </dl>
+          <button type="button" id="retry-contacts" hidden>Tentar novamente</button>
+        </div>
         <div class="gift">
           <p class="eyebrow">IBAN</p>
           <span class="gift-number" id="iban" role="status">A carregar…</span>
@@ -594,41 +613,78 @@ copyIban.addEventListener('click', async () => {
 });
 
 const retryIban = document.getElementById('retry-iban');
-let pendingIban;
-async function loadIban() {
-  pendingIban?.abort();
+const retryContacts = document.getElementById('retry-contacts');
+const phones = {
+  daniel: document.getElementById('phone-daniel'),
+  beatriz: document.getElementById('phone-beatriz'),
+};
+let infoSession;
+
+async function fetchInfo(url, signal) {
   const controller = new AbortController();
-  pendingIban = controller;
-  const timeout = setTimeout(() => controller.abort(), 8000);
+  const cancel = () => controller.abort();
+  const timeout = setTimeout(cancel, 8000);
+  signal.addEventListener('abort', cancel);
+  try {
+    const response = await fetch(url, { cache:'no-store', signal:controller.signal });
+    if (!response.ok) throw new Error();
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener('abort', cancel);
+  }
+}
+
+async function loadContacts() {
+  const { signal } = infoSession;
+  retryContacts.hidden = true;
+  for (const field of Object.values(phones)) field.textContent = 'A carregar…';
+  const contacts = await fetchInfo('/api/contacts', signal).catch(() => ({}));
+  if (signal.aborted) return;
+  for (const [name, field] of Object.entries(phones)) {
+    const number = contacts?.[name];
+    if (typeof number !== 'string' || !/^\+351\d{9}$/.test(number)) {
+      field.textContent = 'Indisponível';
+      retryContacts.hidden = false;
+      continue;
+    }
+    const link = document.createElement('a');
+    link.href = 'tel:' + number;
+    link.textContent = '+351 ' + number.slice(4).match(/.{3}/g).join(' ');
+    field.replaceChildren(link);
+  }
+}
+
+async function loadIban() {
+  const { signal } = infoSession;
   retryIban.hidden = copyIban.hidden = true;
   ibanText.textContent = 'A carregar…';
   try {
-    const response = await fetch('/api/iban', { cache:'no-store', signal:controller.signal });
-    if (!response.ok) throw new Error();
-    const { iban } = await response.json();
+    const { iban } = await fetchInfo('/api/iban', signal);
+    if (signal.aborted) return;
     if (typeof iban !== 'string' || !/^PT50\d{21}$/.test(iban)) throw new Error();
-    if (pendingIban !== controller) return;
     ibanText.textContent = iban.match(/.{1,4}/g).join(' ');
     copyIban.hidden = false;
   } catch {
-    if (pendingIban !== controller) return;
+    if (signal.aborted) return;
     ibanText.textContent = 'IBAN indisponível de momento.';
     retryIban.hidden = false;
-  } finally {
-    clearTimeout(timeout);
-    if (pendingIban === controller) pendingIban = null;
   }
 }
 retryIban.addEventListener('click', loadIban);
+retryContacts.addEventListener('click', loadContacts);
 
 function showSection(index) {
+  infoSession?.abort();
   if (sections[index].id === 'mais-informacoes') {
+    infoSession = new AbortController();
+    loadContacts();
     loadIban();
   } else {
-    pendingIban?.abort();
-    pendingIban = null;
+    infoSession = null;
+    for (const field of Object.values(phones)) field.textContent = '';
     ibanText.textContent = '';
-    copyIban.hidden = retryIban.hidden = true;
+    copyIban.hidden = retryIban.hidden = retryContacts.hidden = true;
   }
   sections.forEach((panel, i) => { panel.hidden = i !== index; });
 }
