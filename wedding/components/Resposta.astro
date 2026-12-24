@@ -1,0 +1,103 @@
+---
+import client from '../scripts/resposta.js?raw';
+---
+<section class="panel" id="rsvp" data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}>
+  <h2 tabindex="-1">Resposta</h2>
+  <div class="reply-body">
+    <svg class="reply-sprig" viewBox="0 0 174 26" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width=".95" stroke-linecap="round">
+        { [false,true].map(flip => (
+          <g transform={flip ? 'translate(174 0) scale(-1 1)' : undefined}>
+            <path d="M1 13H46Q65 13 80 19M59 14Q67 7 76 8Q71 14 59 14ZM48 13Q54 20 64 21Q59 15 48 13ZM42 13Q48 6 55 6Q51 11 42 13Z"/>
+            <path d="M65 15L77 3"/><circle cx="78" cy="3" r="1.5" fill="currentColor"/>
+          </g>
+        ))}
+      </g>
+      <path d="M87 7L91 13L87 19L83 13Z" fill="currentColor"/>
+    </svg>
+    <div data-step="lookup">
+      <p class="lead">Indique o seu nome e apelido para encontrar o convite.</p>
+      <form id="find-invitation" method="post">
+        <label>Nome e apelido
+          <input required maxlength="100" autocomplete="name" autocapitalize="words" enterkeyhint="search" placeholder="Ex. João Silva" />
+        </label>
+        <div id="reply-challenge" hidden></div>
+        <button class="reply-primary" disabled>Encontrar convite</button>
+      </form>
+      <noscript>Ative o JavaScript para responder ao convite.</noscript>
+    </div>
+    <div data-step="welcome" hidden>
+      <p class="lead">É uma alegria partilhar este dia convosco.</p>
+      <div id="reply-group">
+        <p class="reply-caption">Neste convite</p>
+        <ul id="reply-names"></ul>
+      </div>
+      <button class="reply-primary" type="button" id="reply-continue">Responder ao convite</button>
+      <button class="reply-link" type="button" data-restart>Procurar outro convite</button>
+    </div>
+    <div data-step="answer" hidden>
+      <p class="lead">Quem vai estar presente?</p>
+      <form id="reply-answers" method="post" autocomplete="off">
+        <div id="reply-people"></div>
+        <p class="reply-note">Indique apenas as restrições alimentares necessárias para a refeição.</p>
+        <button class="reply-primary">Enviar resposta</button>
+        <button class="reply-link" type="button" id="reply-back">Voltar ao convite</button>
+      </form>
+    </div>
+    <div data-step="thanks" hidden>
+      <div class="envelope" aria-hidden="true"></div>
+      <p class="lead" id="reply-receipt"></p>
+      <p class="reply-signature">Com carinho,<br/>Beatriz &amp; Daniel</p>
+      <button class="reply-link" type="button" data-restart>Responder a outro convite</button>
+    </div>
+    <p id="reply-status" role="status" aria-live="polite" tabindex="-1"></p>
+    <template id="reply-person">
+      <fieldset>
+        <legend></legend>
+        <div class="reply-options">
+          <label><input type="radio" value="yes" required />Sim, vou</label>
+          <label><input type="radio" value="no" required />Não vou</label>
+        </div>
+        <label class="reply-notes" hidden>Restrições alimentares (opcional)
+          <textarea rows="2" maxlength="500" disabled placeholder="Ex. sem glúten"></textarea>
+        </label>
+      </fieldset>
+    </template>
+  </div>
+</section>
+<style is:inline>
+  .content-wrap:not(.stationery) #rsvp { scroll-margin-top:var(--ring-bar-height); }
+  #rsvp [hidden] { display:none!important }
+  #rsvp .reply-body { max-width:415px; margin:auto; text-align:center; overflow-wrap:anywhere; }
+  #rsvp .reply-sprig { display:block; width:150px; margin:15px auto 16px; color:#a17b3d; }
+  #rsvp [data-step] { animation:rise .4s ease both; }
+  #rsvp form { text-align:left; gap:16px; margin:22px auto 0; }
+  #rsvp label, #rsvp .reply-caption { color:#745324; font:500 11px/1.5 "DM Sans",sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+  #rsvp input:not([type=radio]), #rsvp textarea { font-size:21px; min-width:0; }
+  #rsvp :is(input,textarea)::placeholder { color:#776f62; opacity:.85; }
+  #rsvp button { display:block; min-height:46px; cursor:pointer; padding:11px 20px; margin:0 auto; font:500 15px/1.4 "DM Sans",sans-serif; }
+  #rsvp .reply-primary { background:#765327; border:1px solid #765327; box-shadow:inset 0 0 0 3px #765327,inset 0 0 0 4px #d4b77a; color:var(--white); min-width:min(100%,216px); padding:14px 22px; margin-top:6px; }
+  #rsvp #reply-continue { margin-top:26px; }
+  #rsvp .reply-primary:hover { background:#60411e; }
+  #rsvp .reply-link { color:#715024; background:none; border:none; font-size:14px; text-decoration:underline 1px var(--gold); text-underline-offset:5px; }
+  #rsvp #reply-continue + .reply-link { margin-top:5px; }
+  #rsvp button:disabled { opacity:.65; cursor:wait; }
+  #rsvp :is(button,input,textarea):focus-visible { outline:2px solid #75572a; outline-offset:3px; }
+  #reply-names { list-style:none; margin:0 auto 24px; padding:0; font:italic 28px/1.35 "Cormorant Garamond",Georgia,serif; }
+  #reply-names li { display:inline; }
+  #reply-names li + li::before { content:" · "; color:var(--gold); }
+  #rsvp .reply-caption { margin:24px auto 6px; }
+  #rsvp fieldset { border:0; padding:0; min-width:0; margin:0 0 18px; }
+  #rsvp legend { width:100%; text-align:center; color:var(--ink); margin:0 0 8px; padding:0; font:500 26px/1.25 "Cormorant Garamond",Georgia,serif; }
+  #rsvp .reply-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #rsvp .reply-options label { display:flex; align-items:center; justify-content:center; min-height:48px; gap:8px; border:1px solid var(--line); cursor:pointer; font-size:15px; letter-spacing:0; text-transform:none; color:var(--ink); }
+  #rsvp .reply-options label:has(:checked) { background:#b391581c; border-color:#916b36; }
+  #rsvp input[type=radio] { appearance:auto; width:17px; height:17px; min-height:0; margin:0; padding:0; box-shadow:none; accent-color:#785522; }
+  #rsvp .reply-notes { margin-top:16px; letter-spacing:.06em; }
+  #rsvp .reply-note, #reply-status { font:14px/1.55 "DM Sans",sans-serif; color:var(--muted); text-align:center; margin:0; text-wrap:balance; }
+  #reply-status:not(:empty) { color:#813e2e; margin:18px auto 0; scroll-margin-block:115px 26px; }
+  #reply-challenge { text-align:center; }
+  #rsvp .envelope { margin:48px auto 24px; }
+  #rsvp .reply-signature { color:#69471f; font:36px/1.15 Allura,"Snell Roundhand",cursive; margin:20px auto; }
+</style>
+<script is:inline set:html={client} />

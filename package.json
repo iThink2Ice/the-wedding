@@ -2,6 +2,7 @@
   "name": "density-debris",
   "version": "0.0.1",
   "scripts": {
+    "test": "node --test test/rsvp.test.mjs",
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "esbuild": "0.25.1",
+    "miniflare": "5.20261127.0-beta",
     "wrangler": "^4.169.0"
   }
 }

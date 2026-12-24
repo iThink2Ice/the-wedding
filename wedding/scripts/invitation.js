@@ -54,18 +54,3 @@ if (preview || afterWedding) {
   });
   window.addEventListener('hashchange', () => viewer.close());
 }
-
-const reply = document.querySelector('#rsvp form');
-if (reply) {
-  const envelope = reply.querySelector('.envelope');
-  reply.addEventListener('input', () => {
-    envelope.hidden = true;
-    reply.querySelector('output').textContent = '';
-  });
-  reply.addEventListener('submit', event => {
-    event.preventDefault();
-    envelope.hidden = false;
-    reply.querySelector('output').textContent = 'Teste concluído. Nenhuma resposta foi enviada ou guardada.';
-    reply.querySelector('output').scrollIntoView({block:'nearest'});
-  });
-}

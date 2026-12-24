@@ -1,13 +1,14 @@
 ---
 import Keepsake from '../components/Keepsake.astro';
 import invitation from '../scripts/invitation.js?raw';
+import Resposta from './Resposta.astro';
 import Countdown from '../components/Countdown.astro';
 import Venue from '../components/Venue.astro';
 import ringRenderer from '../scripts/ring.js?raw';
 const { ringScript = '' } = Astro.props;
 const chapters = [
   ['inicio', 'Início'], ['cerimonia', 'Cerimónia'],
-  ['copo-de-agua', 'Copo de água'], ['rsvp', 'Confirmações'],
+  ['copo-de-agua', 'Copo de água'], ['rsvp', 'Resposta'],
   ['mais-informacoes', 'Mais Informações'],
 ];
 ---
@@ -22,7 +23,7 @@ const chapters = [
 <title>Beatriz e Daniel | 26-06-2027</title>
 <meta name="robots" content="noindex" />
 <style is:inline>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap');
     :root {
       --paper:#f5f0e7; --ink:#39362f; --muted:#6f675b;
       --gold:#b39158; --gold-light:#d9c49b; --line:#d8cbb7; --white:#fffdf8;
@@ -225,7 +226,6 @@ const chapters = [
       width:7px; height:7px; background:var(--gold); transform:rotate(45deg);
     }
     .stationery #rsvp h2 { max-width:16ch; }
-    .stationery #demo { max-width:42ch; font:14px/1.6 "DM Sans",sans-serif; }
     .stationery form { margin-top:32px; gap:22px; text-align:left; }
     .stationery label { color:#70522c; font-size:11px; letter-spacing:.13em; }
     .stationery :is(input,textarea,select) {
@@ -237,13 +237,6 @@ const chapters = [
     .stationery :is(input,textarea,select):focus {
       border-color:var(--ink); box-shadow:0 1px var(--ink);
     }
-    .stationery #demo-button {
-      justify-self:center; color:#795621; border:0; text-transform:none;
-      letter-spacing:normal; padding:10px; min-height:46px; font-size:15px;
-      text-decoration:underline 1px var(--gold); text-underline-offset:6px;
-    }
-    .stationery #demo-button:hover { background:transparent; color:var(--ink); text-decoration-color:currentColor; }
-    .stationery output { text-align:center; text-wrap:balance; }
     .chapter-links { display:flex; justify-content:space-between; max-width:430px; margin:0 auto 18px; gap:12px; }
     .chapter-links a { display:inline-flex; align-items:center; gap:6px; min-height:46px; padding:4px; color:#795621; font:15px/1.35 "DM Sans",sans-serif; text-decoration-color:var(--gold); }
     footer.stationery .countdown { margin:0 auto 22px; }
@@ -356,25 +349,7 @@ const chapters = [
         </section>
       )}
 
-      <section class="panel" id="rsvp" tabindex={ringScript ? undefined : -1}>
-        <h2 tabindex="-1">Confirmações</h2>
-        <p class="lead" id="demo">Formulário de demonstração. As respostas não são enviadas nem guardadas.</p>
-        <form aria-describedby="demo">
-          <label>Nome <input required></label>
-          <label>Vais estar presente?
-            <select required>
-              <option value="">Selecionar</option>
-              <option>Sim</option>
-              <option>Não</option>
-            </select>
-          </label>
-          <label>Número de pessoas <input type="number" min="1"></label>
-          <label>Restrições alimentares <textarea rows="2"></textarea></label>
-          <button class="button" type={ringScript ? "submit" : "button"} id="demo-button" disabled>Testar confirmação</button>
-          {ringScript && <span hidden class="envelope" aria-hidden="true"></span>}
-          <output id="demo-status" aria-live="polite"></output>
-        </form>
-      </section>
+      <Resposta />
 
       <section class="panel" id="mais-informacoes" hidden={!!ringScript} tabindex={ringScript ? undefined : -1}>
         <h2 tabindex="-1">Mais Informações</h2>
@@ -917,17 +892,6 @@ function updateClock() {
 document.addEventListener('visibilitychange', updateClock);
 updateClock();
 
-const form = document.querySelector('form');
-const button = document.querySelector('#demo-button');
-if (button) button.disabled = false;
-if (!floatingRing) {
-  form.addEventListener('submit', event => event.preventDefault());
-  button.addEventListener('click', () => {
-    if (form.reportValidity()) {
-      document.querySelector('#demo-status').textContent = 'Teste concluído. Nenhuma resposta foi enviada ou guardada.';
-    }
-  });
-}
 </script>
 </body>
 </html>

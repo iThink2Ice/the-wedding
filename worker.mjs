@@ -1,7 +1,11 @@
+import { handleRsvp } from './rsvp.mjs';
+
 // Static pages and images are served by Cloudflare before this handler.
 export default {
   fetch(request, env) {
-    if (new URL(request.url).pathname !== '/api/iban') {
+    const path = new URL(request.url).pathname;
+    if (path.startsWith('/api/rsvp/')) return handleRsvp(request, env, path);
+    if (path !== '/api/iban') {
       return new Response('Not found', { status: 404 });
     }
 

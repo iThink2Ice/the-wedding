@@ -3,6 +3,17 @@
   "compatibility_date": "2026-11-28",
   "workers_dev": true,
   "main": "./worker.mjs",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wedding-rsvp",
+      "database_id": "61bda7d7-8ab1-49b9-90f8-ab19e9983e15"
+    }
+  ],
+  "ratelimits": [
+    { "name": "RSVP_LIMIT", "namespace_id": "26062701", "simple": { "limit": 15, "period": 60 } },
+    { "name": "RSVP_CHALLENGE", "namespace_id": "26062702", "simple": { "limit": 5, "period": 60 } }
+  ],
   "assets": {
     "directory": "./dist"
   },
