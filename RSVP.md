@@ -19,12 +19,21 @@ For the interactive challenge, configure the site hostname in Turnstile and set 
 
 ## Operation
 
-Run npm test with Node 24 or later. The tests use isolated Miniflare data and mock Turnstile. Run the Wrangler dry run before deployment. Apply migrations 0001 and 0002 in order on fresh databases. Keep invitations disabled until the form and code are deployed and tested. Enable only reviewed households with a lookup name. Changing membership requires a fresh lookup. For immediate revocation disable the household and delete its rsvp_sessions rows before re-enabling.
+Run npm test with Node 24 or later. The tests use isolated Miniflare data and mock Turnstile. Run the Wrangler dry run before deployment. Apply migrations 0001 through 0003 in order on fresh databases. Keep invitations disabled until the form and code are deployed and tested. Only an enabled household with a complete lookup name can be found. Changing membership requires a fresh lookup. For immediate revocation disable the household and delete its rsvp_sessions rows before re-enabling.
 
-In the private D1 console, query pending_rsvp_reviews for conflicting answers. No public review route exists. Check each proposal with the guest before changing responses. An accepted change should update attendance, dietary_notes, updated_at_utc and increment revision. Mark the reviewed proposal resolved by setting resolved_at_utc. The sheet_responses view contains only current responses. There is no automatic Sheets export yet. Treat all notes as private, render as plain text and export with RAW values. Clear dietary details when no longer needed.
+## Google Sheets
+
+D1 is authoritative. The separately deployed Worker in sheets/ serves private RSVP snapshots and accepts explicit decisions. The site deployment does not deploy this Worker or update the bound Google Apps Script.
+
+1. For a new installation, verify the D1 binding in sheets/wrangler.jsonc and deploy with `npx wrangler deploy --config sheets/wrangler.jsonc`. Configure SYNC_KEY and DECISION_KEY as separate Worker secrets using `npx wrangler secret put NAME --config sheets/wrangler.jsonc`, substituting each name. Each key must be 32 random bytes encoded as 64 lowercase hexadecimal characters. Never put key values in Git or spreadsheet cells.
+2. In the private workbook's bound Apps Script editor, paste sheets/Sync.gs and replace the workbook ID placeholder there. Check tab names, numeric sheet IDs and column order against the script before installation. It replaces the output rows on refresh. Keep editor access restricted to trusted organizers.
+3. Reload Sheets. Use RSVP → Ativar sincronização to authorize and enter the sync key. Use Ativar decisões for the decision key. The five-minute trigger and Atualizar agora both pull a snapshot. The last successful refresh time is in Teste RSVP!B5.
+4. In Revisão, select a single proposal and check it with the guest. Use Aceitar alteração or Manter resposta original and check the confirmation dialog before committing. The decision is atomic and revision-checked. Histórico records the original, proposed and final answers. Do not edit synced rows manually.
+
+The test household is excluded from attendance totals. Keep all dietary notes private, including historical copies.
 
 ## Browser flow
 
 The main page and /old/ share the Resposta component at #rsvp. Serve the built assets through the Worker over HTTPS. A file preview or standalone Astro server cannot talk to D1. The form asks for one choice per member, keeps drafts in memory while going back and clears details on completion, page exit or session expiry. The confirmation appears only after a successful submit.
 
-For Turnstile, set PUBLIC_TURNSTILE_SITE_KEY in the Astro build environment before building. Configure TURNSTILE_SECRET separately as a Worker secret. Without credentials the server uses the cooldown after five lookups. Test an unknown name, a multi-person household, a declined invitation, a network interruption, a retry, an expired session and an alternate household in an isolated test database before enabling real guests.
+The Managed Turnstile widget uses the wedding hostname and a public key in Resposta.astro. For another deployment, override PUBLIC_TURNSTILE_SITE_KEY at build time. Configure TURNSTILE_SECRET separately as a Worker secret. Without credentials the server uses the cooldown after five lookups. Test an unknown name, a multi-person household, a declined invitation, a network interruption, a retry, an expired session and an alternate household in an isolated test database before enabling real guests.

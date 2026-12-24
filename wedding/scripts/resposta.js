@@ -39,14 +39,18 @@
     for (const field of people.children) field.disabled = !!active;
   }
 
+  function clearChallenge() {
+    if (widget != null) window.turnstile.remove(widget);
+    widget = null;
+    challenge.hidden = true;
+  }
+
   function forget() {
     clearTimeout(expiry);
     lookup.reset();
     names.replaceChildren();
     people.replaceChildren();
-    if (widget != null) window.turnstile.remove(widget);
-    widget = null;
-    challenge.hidden = true;
+    clearChallenge();
   }
 
   function restart(focus = true) {
@@ -73,7 +77,8 @@
       notify('Conclua a verificação para continuar.');
       if (widget != null) return window.turnstile.reset(widget);
       widget = window.turnstile.render(challenge, {
-        sitekey: panel.dataset.sitekey, action:'rsvp_lookup', language:'pt-pt', size:'flexible',
+        sitekey: panel.dataset.sitekey, action:'rsvp_lookup', language:'pt', theme:'light',
+        size:challenge.clientWidth < 300 ? 'compact' : 'flexible',
         callback: token => { if (!active && input.value.trim()) find(token); },
         'error-callback': () => { notify('Verificação indisponível. Tente novamente mais tarde.'); return true; },
       });
@@ -99,6 +104,7 @@
       });
       const result = await response.json();
       if (active !== controller) return;
+      if (action === 'lookup' && widget != null) clearChallenge();
       if (response.ok) {
         success(result);
         return;
@@ -106,7 +112,9 @@
       if (response.status === 401) restart();
       if (response.status === 404 && !panel.hidden) input.select();
       if (response.status === 403 && result.challenge) {
-        void verify();
+        // Never start a loop of automatic lookups when token verification fails.
+        if (payload.turnstileToken) notify('Não foi possível validar a verificação. Tente novamente.');
+        else void verify();
         return;
       }
       if (response.status === 429) {

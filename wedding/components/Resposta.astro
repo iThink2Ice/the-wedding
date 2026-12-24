@@ -1,7 +1,9 @@
 ---
 import client from '../scripts/resposta.js?raw';
+// The public site key is hostname-restricted. Only the Worker receives the secret.
+const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAHAI6Ym4ltk1jVX8';
 ---
-<section class="panel" id="rsvp" data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}>
+<section class="panel" id="rsvp" data-sitekey={sitekey}>
   <h2 tabindex="-1">Resposta</h2>
   <div class="reply-body">
     <svg class="reply-sprig" viewBox="0 0 174 26" fill="none" aria-hidden="true">

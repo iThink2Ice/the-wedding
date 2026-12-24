@@ -2,7 +2,7 @@
   "name": "density-debris",
   "version": "0.0.1",
   "scripts": {
-    "test": "node --test test/rsvp.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
