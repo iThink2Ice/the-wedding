@@ -1,15 +1,13 @@
----
-import { build } from 'esbuild';
-import Invitation from './index.astro';
-
-// Bundle only this preview so it also works when opened directly from dist.
-const result = await build({
-  entryPoints: ['wedding/scripts/ring-3d.js'],
-  bundle: true,
-  loader: { '.webp': 'dataurl' },
-  minify: true,
-  write: false,
-  format: 'iife',
-});
----
-<Invitation prototypeScript={result.outputFiles[0].text} />
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Beatriz e Daniel | 26-06-2027</title>
+    <script is:inline>
+      location.replace('../' + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0;url=../" /></noscript>
+  </head>
+  <body><a href="../">Abrir o convite</a></body>
+</html>

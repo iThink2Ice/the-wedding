@@ -2,6 +2,7 @@
   "name": "the-wedding",
   "compatibility_date": "2026-11-28",
   "workers_dev": true,
+  "main": "./worker.mjs",
   "assets": {
     "directory": "./dist"
   },
